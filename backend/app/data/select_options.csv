@@ -1,0 +1,279 @@
+category,value,label,active
+regionalOffice,arcsa,ARCSA,True
+regionalOffice,head-office,Head Office,True
+regionalOffice,nairobi,Nairobi,True
+regionalOffice,casablanca,Casablanca,True
+regionalOffice,waro,WARO,True
+regionalOffice,cairo,Cairo,True
+regionalOffice,abidjan,Abidjan,True
+regionalOffice,mauritius,Mauritius,True
+regionalOffice,difc,DIFC,True
+occupancy,airports,Airports,True
+occupancy,apartments,Apartments,True
+occupancy,banks,Banks,True
+occupancy,colleges,Colleges,True
+occupancy,hotels,Hotels,True
+occupancy,hydro-electric-plant,Hydro-Electric Plant,True
+occupancy,industrial-risks,Industrial Risks,True
+occupancy,mining,Mining,True
+occupancy,offices,Offices,True
+occupancy,ports-terminals,Ports & Terminals,True
+occupancy,power-stations,Power Stations,True
+occupancy,public-transportation-depots,Public Transportation Including Depots,True
+occupancy,refinery-pumping-stations,Refinery & Pumping Stations,True
+occupancy,religious-buildings,Religious Buildings,True
+occupancy,residential-buildings,Residential Buildings,True
+occupancy,retail,Retail,True
+occupancy,schools-excluding-universities,Schools (Excluding Universities),True
+occupancy,shopping-malls,Shopping Malls,True
+occupancy,universities,Universities,True
+occupancy,us-ownership-brand,US Ownership or Brand,True
+occupancy,water-treatment-plant,Water Treatment Plant,True
+security,high-security,High Security,True
+security,medium-security,Medium Security,True
+security,low-security,Low Security,True
+uwStatus,quoted,Quoted,True
+uwStatus,signed,Signed,True
+uwStatus,not-taken,Not Taken Up,True
+reinsuranceType,facultative-proportional,Facultative Proportional,True
+currency,AFN,AFN,True
+currency,ALL,ALL,True
+currency,DZD,DZD,True
+currency,USD,USD,True
+currency,EUR,EUR,True
+currency,AOA,AOA,True
+currency,XCD,XCD,True
+currency,ARS,ARS,True
+currency,AMD,AMD,True
+currency,AWG,AWG,True
+currency,AUD,AUD,True
+currency,AZN,AZN,True
+currency,BSD,BSD,True
+currency,BHD,BHD,True
+currency,BDT,BDT,True
+currency,BBD,BBD,True
+currency,BYN,BYN,True
+currency,BZD,BZD,True
+currency,XOF,XOF,True
+currency,BMD,BMD,True
+currency,BTN,BTN,True
+currency,INR,INR,True
+currency,BOB,BOB,True
+currency,BOV,BOV,True
+currency,BAM,BAM,True
+currency,BWP,BWP,True
+currency,NOK,NOK,True
+currency,BRL,BRL,True
+currency,BND,BND,True
+currency,BGN,BGN,True
+currency,BIF,BIF,True
+currency,CVE,CVE,True
+currency,KHR,KHR,True
+currency,XAF,XAF,True
+currency,CAD,CAD,True
+currency,KYD,KYD,True
+currency,CLF,CLF,True
+currency,CLP,CLP,True
+currency,CNY,CNY,True
+currency,COP,COP,True
+currency,COU,COU,True
+currency,KMF,KMF,True
+currency,CDF,CDF,True
+currency,NZD,NZD,True
+currency,CRC,CRC,True
+currency,CUC,CUC,True
+currency,CUP,CUP,True
+currency,XCG,XCG,True
+currency,CZK,CZK,True
+currency,DKK,DKK,True
+currency,DJF,DJF,True
+currency,DOP,DOP,True
+currency,EGP,EGP,True
+currency,SVC,SVC,True
+currency,ERN,ERN,True
+currency,ETB,ETB,True
+currency,FKP,FKP,True
+currency,FJD,FJD,True
+currency,XPF,XPF,True
+currency,GMD,GMD,True
+currency,GEL,GEL,True
+currency,GHS,GHS,True
+currency,GIP,GIP,True
+currency,GTQ,GTQ,True
+currency,GBP,GBP,True
+currency,GNF,GNF,True
+currency,GYD,GYD,True
+currency,HTG,HTG,True
+currency,HNL,HNL,True
+currency,HKD,HKD,True
+currency,HUF,HUF,True
+currency,ISK,ISK,True
+currency,IDR,IDR,True
+currency,XDR,XDR,True
+currency,IRR,IRR,True
+currency,IQD,IQD,True
+currency,ILS,ILS,True
+currency,JMD,JMD,True
+currency,JPY,JPY,True
+currency,JOD,JOD,True
+currency,KZT,KZT,True
+currency,KES,KES,True
+currency,KPW,KPW,True
+currency,KRW,KRW,True
+currency,KWD,KWD,True
+currency,KGS,KGS,True
+currency,LAK,LAK,True
+currency,LBP,LBP,True
+currency,LSL,LSL,True
+currency,ZAR,ZAR,True
+currency,LRD,LRD,True
+currency,LYD,LYD,True
+currency,CHF,CHF,True
+currency,MOP,MOP,True
+currency,MGA,MGA,True
+currency,MWK,MWK,True
+currency,MYR,MYR,True
+currency,MVR,MVR,True
+currency,MRU,MRU,True
+currency,MUR,MUR,True
+currency,XUA,XUA,True
+currency,MXN,MXN,True
+currency,MXV,MXV,True
+currency,MDL,MDL,True
+currency,MNT,MNT,True
+currency,MAD,MAD,True
+currency,MZN,MZN,True
+currency,MMK,MMK,True
+currency,NAD,NAD,True
+currency,NPR,NPR,True
+currency,NIO,NIO,True
+currency,NGN,NGN,True
+currency,OMR,OMR,True
+currency,PKR,PKR,True
+currency,PAB,PAB,True
+currency,PGK,PGK,True
+currency,PYG,PYG,True
+currency,PEN,PEN,True
+currency,PHP,PHP,True
+currency,PLN,PLN,True
+currency,QAR,QAR,True
+currency,MKD,MKD,True
+currency,RON,RON,True
+currency,RUB,RUB,True
+currency,RWF,RWF,True
+currency,SHP,SHP,True
+currency,WST,WST,True
+currency,STN,STN,True
+currency,SAR,SAR,True
+currency,RSD,RSD,True
+currency,SCR,SCR,True
+currency,SLE,SLE,True
+currency,SGD,SGD,True
+currency,XSU,XSU,True
+currency,SBD,SBD,True
+currency,SOS,SOS,True
+currency,SSP,SSP,True
+currency,LKR,LKR,True
+currency,SDG,SDG,True
+currency,SRD,SRD,True
+currency,SZL,SZL,True
+currency,SEK,SEK,True
+currency,CHE,CHE,True
+currency,CHW,CHW,True
+currency,SYP,SYP,True
+currency,TWD,TWD,True
+currency,TJS,TJS,True
+currency,TZS,TZS,True
+currency,THB,THB,True
+currency,TOP,TOP,True
+currency,TTD,TTD,True
+currency,TND,TND,True
+currency,TRY,TRY,True
+currency,TMT,TMT,True
+currency,UGX,UGX,True
+currency,UAH,UAH,True
+currency,AED,AED,True
+currency,USN,USN,True
+currency,UYI,UYI,True
+currency,UYU,UYU,True
+currency,UZS,UZS,True
+currency,VUV,VUV,True
+currency,VEF,VEF,True
+currency,VED,VED,True
+currency,VND,VND,True
+currency,YER,YER,True
+currency,ZMW,ZMW,True
+currency,ZWL,ZWL,True
+boa,tsi,TSI,True
+boa,loss-limit,Loss Limit,True
+boa,top-location,Top Location,True
+apw,LMA 3030,LMA 3030,True
+apw,LMA 3092,LMA 3092,True
+apw,AIG PTS,AIG PTS,True
+apw,AFB 1-6,AFB 1-6,True
+apw,AFB 1-7,AFB 1-7,True
+apw,AFB 1-8,AFB 1-8,True
+apw,Hiscox 1-5,Hiscox 1-5,True
+projectLocation,rural,Rural,True
+projectLocation,urban,Urban,True
+countryRegion,Algeria,Algeria,True
+countryRegion,Benin,Benin,True
+countryRegion,Botswana,Botswana,True
+countryRegion,Burkina Faso,Burkina Faso,True
+countryRegion,Burundi,Burundi,True
+countryRegion,Cameroon - Maroua North,Cameroon - Maroua North,True
+countryRegion,Cameroon - South West,Cameroon - South West,True
+countryRegion,Cameroon - Others,Cameroon - Others,True
+countryRegion,Cape Verde,Cape Verde,True
+countryRegion,Central African Republic,Central African Republic,True
+countryRegion,Chad,Chad,True
+countryRegion,Comoros,Comoros,True
+countryRegion,Congo-Brazzaville,Congo-Brazzaville,True
+countryRegion,Côte d'Ivoire,Côte d'Ivoire,True
+countryRegion,Democratic Republic of the Congo,Democratic Republic of the Congo,True
+countryRegion,Djibouti,Djibouti,True
+countryRegion,Egypt,Egypt,True
+countryRegion,Equatorial Guinea,Equatorial Guinea,True
+countryRegion,Eritrea,Eritrea,True
+countryRegion,Eswatani,Eswatani,True
+countryRegion,Ethiopia - Tigray / Amhara,Ethiopia - Tigray / Amhara,True
+countryRegion,Ethiopia - Oromia / Afar,Ethiopia - Oromia / Afar,True
+countryRegion,Ethiopia - Other Regions,Ethiopia - Other Regions,True
+countryRegion,Gabon,Gabon,True
+countryRegion,Gambia,Gambia,True
+countryRegion,Ghana,Ghana,True
+countryRegion,Guinea,Guinea,True
+countryRegion,Guinea Bissau,Guinea Bissau,True
+countryRegion,Kenya,Kenya,True
+countryRegion,Lesotho,Lesotho,True
+countryRegion,Liberia,Liberia,True
+countryRegion,Libya,Libya,True
+countryRegion,Madagascar,Madagascar,True
+countryRegion,Malawi,Malawi,True
+countryRegion,Mali,Mali,True
+countryRegion,Mauritania,Mauritania,True
+countryRegion,Mauritius,Mauritius,True
+countryRegion,Mayotte,Mayotte,True
+countryRegion,Morocco,Morocco,True
+countryRegion,Mozambique,Mozambique,True
+countryRegion,Namibia,Namibia,True
+countryRegion,Niger,Niger,True
+countryRegion,Nigeria - Borno / Adamawa,Nigeria - Borno / Adamawa,True
+countryRegion,Nigeria - Yobe,Nigeria - Yobe,True
+countryRegion,Nigeria - Others,Nigeria - Others,True
+countryRegion,Rwanda,Rwanda,True
+countryRegion,Sao Tome and Principe,Sao Tome and Principe,True
+countryRegion,Senegal,Senegal,True
+countryRegion,Seychelles,Seychelles,True
+countryRegion,Sierra Leone,Sierra Leone,True
+countryRegion,Somalia,Somalia,True
+countryRegion,South Africa,South Africa,True
+countryRegion,South Sudan,South Sudan,True
+countryRegion,Sudan,Sudan,True
+countryRegion,Tanzania,Tanzania,True
+countryRegion,Togo,Togo,True
+countryRegion,Tunisia,Tunisia,True
+countryRegion,Uganda,Uganda,True
+countryRegion,Zambia,Zambia,True
+countryRegion,Zimbabwe,Zimbabwe,True
+countryRegion,brazil,Brazil,True
