@@ -1,0 +1,5 @@
+/* src/components/leaflet-fix.css */
+.leaflet-container {
+  background: #f7fafc;
+  border-radius: 10px;
+}
