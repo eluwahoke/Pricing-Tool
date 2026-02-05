@@ -496,431 +496,441 @@ const AdminDashboard = ({ setCurrentView }) => {
 // Tab components remain the same as in original...
 // (Include all tab components: QuotesTab, SelectOptionsTab, BaseRatesTab, CountryRatesTab, FirstLossRatesTab, EditModal)
 
+// ✅ FIXED: QuotesTab
 const QuotesTab = ({ quotes, searchTerm, setSearchTerm, onDelete }) => {
   const safeQuotes = Array.isArray(quotes) ? quotes : [];
-
+  
   return (
-  <>
-    <div className="admin-section-header">
-      <h2>Manage Quotes ({quotes.length})</h2>
-    </div>
-    <div className="admin-filters">
-      <input
-        type="text"
-        className="admin-search-input"
-        placeholder="Search quotes..."
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-      />
-    </div>
-    {quotes.length === 0 ? (
-      <div className="admin-empty-state">
-        <div className="admin-empty-icon">📋</div>
-        <p>No quotes found</p>
+    <>
+      <div className="admin-section-header">
+        <h2>Manage Quotes ({safeQuotes.length})</h2>
       </div>
-    ) : (
-      <div className="admin-table-container">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>Reference</th>
-              <th>Insured</th>
-              <th>Regional Office</th>
-              <th>Premium</th>
-              <th>Created</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {quotes.map((quote) => (
-              <tr key={quote.id}>
-                <td>{quote.reference_number}</td>
-                <td>{quote.insured}</td>
-                <td>{quote.regional_office}</td>
-                <td>${quote.calculated_premium?.toLocaleString() || "0"}</td>
-                <td>{new Date(quote.created_at).toLocaleDateString()}</td>
-                <td>
-                  <div className="admin-action-buttons">
-                    <button
-                      className="admin-btn admin-btn-danger"
-                      onClick={() => onDelete(quote)}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </td>
+      <div className="admin-filters">
+        <input
+          type="text"
+          className="admin-search-input"
+          placeholder="Search quotes..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+      </div>
+      {safeQuotes.length === 0 ? (
+        <div className="admin-empty-state">
+          <div className="admin-empty-icon">📋</div>
+          <p>No quotes found</p>
+        </div>
+      ) : (
+        <div className="admin-table-container">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Reference</th>
+                <th>Insured</th>
+                <th>Regional Office</th>
+                <th>Premium</th>
+                <th>Created</th>
+                <th>Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    )}
-  </> );
+            </thead>
+            <tbody>
+              {safeQuotes.map((quote) => (
+                <tr key={quote.id}>
+                  <td>{quote.reference_number}</td>
+                  <td>{quote.insured}</td>
+                  <td>{quote.regional_office}</td>
+                  <td>${quote.calculated_premium?.toLocaleString() || "0"}</td>
+                  <td>{new Date(quote.created_at).toLocaleDateString()}</td>
+                  <td>
+                    <div className="admin-action-buttons">
+                      <button
+                        className="admin-btn admin-btn-danger"
+                        onClick={() => onDelete(quote)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
 };
 
+// ✅ FIXED: SelectOptionsTab
 const SelectOptionsTab = ({ options, searchTerm, setSearchTerm, onAdd, onEdit, onDelete }) => {
-  const safeData = Array.isArray(yourData) ? yourData : [];
+  const safeOptions = Array.isArray(options) ? options : [];
+  
   return (
-  <>
-    <div className="admin-section-header">
-      <h2>Select Field Options - Managed in CSV ({options.length})</h2>
-      <button className="admin-btn admin-btn-primary" onClick={onAdd}>
-        + Add Option
-      </button>
-    </div>
-    <div className="admin-filters">
-      <input
-        type="text"
-        className="admin-search-input"
-        placeholder="Search options..."
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-      />
-    </div>
-    {options.length === 0 ? (
-      <div className="admin-empty-state">
-        <div className="admin-empty-icon">🎯</div>
-        <p>No options found. Use Export/Import to manage CSV file.</p>
+    <>
+      <div className="admin-section-header">
+        <h2>Select Field Options - Managed in CSV ({safeOptions.length})</h2>
         <button className="admin-btn admin-btn-primary" onClick={onAdd}>
-          Add First Option
+          + Add Option
         </button>
       </div>
-    ) : (
-      <div className="admin-table-container">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>Category</th>
-              <th>Value</th>
-              <th>Label</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {options.map((option, index) => (
-              <tr key={`${option.category}-${option.value}-${index}`}>
-                <td>
-                  <span className="admin-badge admin-badge-info">
-                    {option.category}
-                  </span>
-                </td>
-                <td>{option.value}</td>
-                <td>{option.label}</td>
-                <td>
-                  <span
-                    className={`admin-badge ${
-                      option.active ? "admin-badge-success" : "admin-badge-warning"
-                    }`}
-                  >
-                    {option.active ? "Active" : "Inactive"}
-                  </span>
-                </td>
-                <td>
-                  <div className="admin-action-buttons">
-                    <button
-                      className="admin-btn admin-btn-warning"
-                      onClick={() => onEdit(option)}
-                    >
-                      Edit
-                    </button>
-                    <button
-                      className="admin-btn admin-btn-danger"
-                      onClick={() => onDelete(option)}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="admin-filters">
+        <input
+          type="text"
+          className="admin-search-input"
+          placeholder="Search options..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
       </div>
-    )}
-  </>
-);
+      {safeOptions.length === 0 ? (
+        <div className="admin-empty-state">
+          <div className="admin-empty-icon">🎯</div>
+          <p>No options found. Use Export/Import to manage CSV file.</p>
+          <button className="admin-btn admin-btn-primary" onClick={onAdd}>
+            Add First Option
+          </button>
+        </div>
+      ) : (
+        <div className="admin-table-container">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Value</th>
+                <th>Label</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {safeOptions.map((option, index) => (
+                <tr key={`${option.category}-${option.value}-${index}`}>
+                  <td>
+                    <span className="admin-badge admin-badge-info">
+                      {option.category}
+                    </span>
+                  </td>
+                  <td>{option.value}</td>
+                  <td>{option.label}</td>
+                  <td>
+                    <span
+                      className={`admin-badge ${
+                        option.active ? "admin-badge-success" : "admin-badge-warning"
+                      }`}
+                    >
+                      {option.active ? "Active" : "Inactive"}
+                    </span>
+                  </td>
+                  <td>
+                    <div className="admin-action-buttons">
+                      <button
+                        className="admin-btn admin-btn-warning"
+                        onClick={() => onEdit(option)}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        className="admin-btn admin-btn-danger"
+                        onClick={() => onDelete(option)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
 };
 
+// ✅ FIXED: BaseRatesTab
 const BaseRatesTab = ({ rates, searchTerm, setSearchTerm, onAdd, onEdit, onDelete }) => {
-  const safeData = Array.isArray(yourData) ? yourData : [];
+  const safeRates = Array.isArray(rates) ? rates : [];
   
-  return(
-  <>
-    <div className="admin-section-header">
-      <h2>Base Rate Table - Managed in CSV ({rates.length})</h2>
-      <button className="admin-btn admin-btn-primary" onClick={onAdd}>
-        + Add Rate
-      </button>
-    </div>
-    <div className="admin-filters">
-      <input
-        type="text"
-        className="admin-search-input"
-        placeholder="Search rates..."
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-      />
-    </div>
-    {rates.length === 0 ? (
-      <div className="admin-empty-state">
-        <div className="admin-empty-icon">📊</div>
-        <p>No base rates found</p>
-        <button className="admin-btn admin-btn-primary" onClick={onAdd}>
-          Add First Rate
-        </button>
-      </div>
-    ) : (
-      <div className="admin-table-container">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>Occupancy-Security</th>
-              <th>Policy Wording</th>
-              <th>Base Rate</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rates.map((rate, index) => (
-              <tr key={`${rate.OCCUPANCY_SECURITY}-${rate.POLICY_WORDING}-${index}`}>
-                <td>{rate.OCCUPANCY_SECURITY}</td>
-                <td>{rate.POLICY_WORDING}</td>
-                <td>{rate.BASE_RATE}</td>
-                <td>
-                  <div className="admin-action-buttons">
-                    <button
-                      className="admin-btn admin-btn-warning"
-                      onClick={() => onEdit(rate)}
-                    >
-                      Edit
-                    </button>
-                    <button
-                      className="admin-btn admin-btn-danger"
-                      onClick={() => onDelete(rate)}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      
-    )}
-    
-  </>
-  
-);
-};
-const UnderwritersTab = ({ underwriters, searchTerm, setSearchTerm, onAdd, onEdit, onDelete }) => {
-  const safeData = Array.isArray(yourData) ? yourData : [];
   return (
-  <>
-    <div className="admin-section-header">
-      <h2>Underwriters List - Managed in CSV ({underwriters.length})</h2>
-      <button className="admin-btn admin-btn-primary" onClick={onAdd}>
-        + Add Underwriter
-      </button>
-    </div>
-    <div className="admin-filters">
-      <input
-        type="text"
-        className="admin-search-input"
-        placeholder="Search underwriters..."
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-      />
-    </div>
-    {underwriters.length === 0 ? (
-      <div className="admin-empty-state">
-        <div className="admin-empty-icon">👥</div>
-        <p>No underwriters found. Use Export/Import to manage CSV file.</p>
+    <>
+      <div className="admin-section-header">
+        <h2>Base Rate Table - Managed in CSV ({safeRates.length})</h2>
         <button className="admin-btn admin-btn-primary" onClick={onAdd}>
-          Add First Underwriter
+          + Add Rate
         </button>
       </div>
-    ) : (
-      <div className="admin-table-container">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>Regional Office</th>
-              <th>Name</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {underwriters.map((underwriter, index) => (
-              <tr key={`${underwriter.regionalOffice}-${underwriter.Name}-${index}`}>
-                <td>
-                  <span className="admin-badge admin-badge-info">
-                    {underwriter.regionalOffice}
-                  </span>
-                </td>
-                <td>{underwriter.Name}</td>
-                <td>
-                  <div className="admin-action-buttons">
-                    <button
-                      className="admin-btn admin-btn-warning"
-                      onClick={() => onEdit(underwriter)}
-                    >
-                      Edit
-                    </button>
-                    <button
-                      className="admin-btn admin-btn-danger"
-                      onClick={() => onDelete(underwriter)}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="admin-filters">
+        <input
+          type="text"
+          className="admin-search-input"
+          placeholder="Search rates..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
       </div>
-    )}
-  </>
-);
+      {safeRates.length === 0 ? (
+        <div className="admin-empty-state">
+          <div className="admin-empty-icon">📊</div>
+          <p>No base rates found</p>
+          <button className="admin-btn admin-btn-primary" onClick={onAdd}>
+            Add First Rate
+          </button>
+        </div>
+      ) : (
+        <div className="admin-table-container">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Occupancy-Security</th>
+                <th>Policy Wording</th>
+                <th>Base Rate</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {safeRates.map((rate, index) => (
+                <tr key={`${rate.OCCUPANCY_SECURITY}-${rate.POLICY_WORDING}-${index}`}>
+                  <td>{rate.OCCUPANCY_SECURITY}</td>
+                  <td>{rate.POLICY_WORDING}</td>
+                  <td>{rate.BASE_RATE}</td>
+                  <td>
+                    <div className="admin-action-buttons">
+                      <button
+                        className="admin-btn admin-btn-warning"
+                        onClick={() => onEdit(rate)}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        className="admin-btn admin-btn-danger"
+                        onClick={() => onDelete(rate)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
 };
 
-
+// ✅ FIXED: CountryRatesTab
 const CountryRatesTab = ({ rates, searchTerm, setSearchTerm, onAdd, onEdit, onDelete }) => {
-  const safeData = Array.isArray(yourData) ? yourData : [];
+  const safeRates = Array.isArray(rates) ? rates : [];
   
   return (
-  <>
-    <div className="admin-section-header">
-      <h2>Country Loading Factors - Managed in CSV ({rates.length})</h2>
-      <button className="admin-btn admin-btn-primary" onClick={onAdd}>
-        + Add Country
-      </button>
-    </div>
-    <div className="admin-filters">
-      <input
-        type="text"
-        className="admin-search-input"
-        placeholder="Search countries..."
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-      />
-    </div>
-    {rates.length === 0 ? (
-      <div className="admin-empty-state">
-        <div className="admin-empty-icon">🌍</div>
-        <p>No country rates found</p>
+    <>
+      <div className="admin-section-header">
+        <h2>Country Loading Factors - Managed in CSV ({safeRates.length})</h2>
         <button className="admin-btn admin-btn-primary" onClick={onAdd}>
-          Add First Country
+          + Add Country
         </button>
       </div>
-    ) : (
-      <div className="admin-table-container">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>Country</th>
-              <th>Loading Factor</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rates.map((rate, index) => (
-              <tr key={`${rate.COUNTRY}-${index}`}>
-                <td>{rate.COUNTRY}</td>
-                <td>{rate.BASE_RATE}</td>
-                <td>
-                  <div className="admin-action-buttons">
-                    <button
-                      className="admin-btn admin-btn-warning"
-                      onClick={() => onEdit(rate)}
-                    >
-                      Edit
-                    </button>
-                    <button
-                      className="admin-btn admin-btn-danger"
-                      onClick={() => onDelete(rate)}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </td>
+      <div className="admin-filters">
+        <input
+          type="text"
+          className="admin-search-input"
+          placeholder="Search countries..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+      </div>
+      {safeRates.length === 0 ? (
+        <div className="admin-empty-state">
+          <div className="admin-empty-icon">🌍</div>
+          <p>No country rates found</p>
+          <button className="admin-btn admin-btn-primary" onClick={onAdd}>
+            Add First Country
+          </button>
+        </div>
+      ) : (
+        <div className="admin-table-container">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Country</th>
+                <th>Loading Factor</th>
+                <th>Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    )}
-  </>
-);
-} ;
-const FirstLossRatesTab = ({ rates, searchTerm, setSearchTerm, onAdd, onEdit, onDelete }) => (
-  <>
-    <div className="admin-section-header">
-      <h2>First Loss Scale - Managed in CSV ({rates.length})</h2>
-      <button className="admin-btn admin-btn-primary" onClick={onAdd}>
-        + Add Entry
-      </button>
-    </div>
-    <div className="admin-filters">
-      <input
-        type="text"
-        className="admin-search-input"
-        placeholder="Search entries..."
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-      />
-    </div>
-    {rates.length === 0 ? (
-      <div className="admin-empty-state">
-        <div className="admin-empty-icon">📈</div>
-        <p>No first loss rates found</p>
-        <button className="admin-btn admin-btn-primary" onClick={onAdd}>
-          Add First Entry
-        </button>
-      </div>
-    ) : (
-      <div className="admin-table-container">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>% Total Insured Value</th>
-              <th>% Base Rate</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rates.map((rate, index) => (
-              <tr key={`${rate.PCT_TOTAL_INSURED_VALUE}-${index}`}>
-                <td>{rate.PCT_TOTAL_INSURED_VALUE}</td>
-                <td>{rate.PCT_BASE_RATE}%</td>
-                <td>
-                  <div className="admin-action-buttons">
-                    <button
-                      className="admin-btn admin-btn-warning"
-                      onClick={() => onEdit(rate)}
-                    >
-                      Edit
-                    </button>
-                    <button
-                      className="admin-btn admin-btn-danger"
-                      onClick={() => onDelete(rate)}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    )}
-  </>
-);
+            </thead>
+            <tbody>
+              {safeRates.map((rate, index) => (
+                <tr key={`${rate.COUNTRY}-${index}`}>
+                  <td>{rate.COUNTRY}</td>
+                  <td>{rate.BASE_RATE}</td>
+                  <td>
+                    <div className="admin-action-buttons">
+                      <button
+                        className="admin-btn admin-btn-warning"
+                        onClick={() => onEdit(rate)}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        className="admin-btn admin-btn-danger"
+                        onClick={() => onDelete(rate)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+};
 
+// ✅ FIXED: FirstLossRatesTab
+const FirstLossRatesTab = ({ rates, searchTerm, setSearchTerm, onAdd, onEdit, onDelete }) => {
+  const safeRates = Array.isArray(rates) ? rates : [];
+  
+  return (
+    <>
+      <div className="admin-section-header">
+        <h2>First Loss Scale - Managed in CSV ({safeRates.length})</h2>
+        <button className="admin-btn admin-btn-primary" onClick={onAdd}>
+          + Add Entry
+        </button>
+      </div>
+      <div className="admin-filters">
+        <input
+          type="text"
+          className="admin-search-input"
+          placeholder="Search entries..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+      </div>
+      {safeRates.length === 0 ? (
+        <div className="admin-empty-state">
+          <div className="admin-empty-icon">📈</div>
+          <p>No first loss rates found</p>
+          <button className="admin-btn admin-btn-primary" onClick={onAdd}>
+            Add First Entry
+          </button>
+        </div>
+      ) : (
+        <div className="admin-table-container">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>% Total Insured Value</th>
+                <th>% Base Rate</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {safeRates.map((rate, index) => (
+                <tr key={`${rate.PCT_TOTAL_INSURED_VALUE}-${index}`}>
+                  <td>{rate.PCT_TOTAL_INSURED_VALUE}</td>
+                  <td>{rate.PCT_BASE_RATE}%</td>
+                  <td>
+                    <div className="admin-action-buttons">
+                      <button
+                        className="admin-btn admin-btn-warning"
+                        onClick={() => onEdit(rate)}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        className="admin-btn admin-btn-danger"
+                        onClick={() => onDelete(rate)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+};
+
+// ✅ FIXED: UnderwritersTab
+const UnderwritersTab = ({ underwriters, searchTerm, setSearchTerm, onAdd, onEdit, onDelete }) => {
+  const safeUnderwriters = Array.isArray(underwriters) ? underwriters : [];
+  
+  return (
+    <>
+      <div className="admin-section-header">
+        <h2>Underwriters List - Managed in CSV ({safeUnderwriters.length})</h2>
+        <button className="admin-btn admin-btn-primary" onClick={onAdd}>
+          + Add Underwriter
+        </button>
+      </div>
+      <div className="admin-filters">
+        <input
+          type="text"
+          className="admin-search-input"
+          placeholder="Search underwriters..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+      </div>
+      {safeUnderwriters.length === 0 ? (
+        <div className="admin-empty-state">
+          <div className="admin-empty-icon">👥</div>
+          <p>No underwriters found. Use Export/Import to manage CSV file.</p>
+          <button className="admin-btn admin-btn-primary" onClick={onAdd}>
+            Add First Underwriter
+          </button>
+        </div>
+      ) : (
+        <div className="admin-table-container">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Regional Office</th>
+                <th>Name</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {safeUnderwriters.map((underwriter, index) => (
+                <tr key={`${underwriter.regionalOffice}-${underwriter.Name}-${index}`}>
+                  <td>
+                    <span className="admin-badge admin-badge-info">
+                      {underwriter.regionalOffice}
+                    </span>
+                  </td>
+                  <td>{underwriter.Name}</td>
+                  <td>
+                    <div className="admin-action-buttons">
+                      <button
+                        className="admin-btn admin-btn-warning"
+                        onClick={() => onEdit(underwriter)}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        className="admin-btn admin-btn-danger"
+                        onClick={() => onDelete(underwriter)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+};
 const EditModal = ({ type, item, onClose, onSave }) => {
   const [formData, setFormData] = useState(item || {});
 
