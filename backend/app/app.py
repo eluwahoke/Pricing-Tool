@@ -18,11 +18,24 @@ def create_app(config_class=Config):
     bcrypt.init_app(app)
     migrate.init_app(app, db)
 
-    # CORS: Allow only your frontend
+
+    # ✅ UPDATED CORS - Allow Vercel deployment
     cors.init_app(
         app,
-        resources={r"/api/*": {"origins": "http://localhost"}}
+        resources={
+            r"/api/*": {
+                "origins": [
+                    "http://localhost:5173",  # Local development
+                    "https://*.vercel.app",   # Vercel preview deployments
+                    "https://react-pricing-tool.vercel.app/"  # Your production domain
+                ],
+                "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+                "allow_headers": ["Content-Type", "Authorization"],
+                "supports_credentials": True
+            }
+        }
     )
+
 
     # Force model registration for quotes and users (still using DB)
     from .models.users import User
@@ -47,4 +60,14 @@ def create_app(config_class=Config):
     def server_error(e):
         return jsonify({"success": False, "message": "Server error"}), 500
 
+
+    # ✅ Handle OPTIONS requests for CORS preflight
+    @app.after_request
+    def after_request(response):
+        response.headers.add('Access-Control-Allow-Origin', '*')
+        response.headers.add('Access-Control-Allow-Headers', 'Content-Type,Authorization')
+        response.headers.add('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE,OPTIONS')
+        return response
+
+   
     return app

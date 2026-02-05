@@ -12,12 +12,12 @@ class Config:
     """Base configuration"""
     
     # Flask
-    SECRET_KEY = os.getenv('SECRET_KEY', 'dev-secret-key-change-in-production')
+    SECRET_KEY = os.getenv('SECRET_KEY', 'rxNMvHbmGzIhgUgOBsbnToUTvPgBsXz')
     
     # Database
     SQLALCHEMY_DATABASE_URI = os.getenv(
         'DATABASE_URL',
-        'postgresql://postgres:129601@localhost:5432/pvt_pricing_tool'
+        'postgresql://postgres:rxNMvHbmGzIhgUgOBsbnToUTvPgBsXzf@switchyard.proxy.rlwy.net:44342/railway'
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     
@@ -29,6 +29,7 @@ class Config:
         'http://127.0.0.1',
         'http://127.0.0.1:80',
         'http://127.0.0.1:5173'
+        'https://react-pricing-tool.vercel.app/'
     ]
     
     # JSON settings
