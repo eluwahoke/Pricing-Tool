@@ -27,17 +27,8 @@ def create_app():
     # ===================================================================
     CORS(app, 
          resources={r"/api/*": {
-             "origins": [
-                 "http://localhost",
-                 "http://localhost:80", 
-                 "http://localhost:5173",
-                 "http://127.0.0.1",
-                 "http://127.0.0.1:80",
-                 "http://127.0.0.1:5173"
-             ],
-             "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-             "allow_headers": ["Content-Type", "Authorization"],
-             "supports_credentials": True
+            "origins": "*",  # Allow all origins
+            "supports_credentials": False  # Must be False when using "*"
          }})
     
     # ===================================================================
