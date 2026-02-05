@@ -56,6 +56,17 @@ const BasicInfo = ({ setCurrentView, quoteData, setQuoteData, currentUser }) => 
     } finally {
       setLoadingOptions(false);
     }
+
+    if (currentUser?.regionalOffice) {
+  const underwriters = await getUnderwritersByRegion(
+    currentUser.regionalOffice,
+    forceRefresh
+  );
+
+  console.log("🧪 Underwriters raw response:", underwriters);
+  setUnderwriterOptions(underwriters);
+}
+
   };
 
   useEffect(() => {
