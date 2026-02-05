@@ -16,24 +16,25 @@ from app import create_app
 app = create_app()
 
 if __name__ == '__main__':
+    # Get port from environment (Railway sets this)
+    port = int(os.environ.get('PORT', 8080))
+    
     print("=" * 70)
     print("🚀 PVT PRICING TOOL - PRODUCTION SERVER")
     print("=" * 70)
     print(f"📅 Started: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    print(f"📍 URL: http://localhost:8080")
-    print(f"📝 Health Check: http://localhost:8080/health")
-    print(f"📋 Test API: http://localhost:8080/api/test")
+    print(f"📍 Port: {port}")
+    print(f"📝 Health Check: /health")
     print("=" * 70)
-    print()
-    print("Press Ctrl+C to stop the server")
     print()
     
     try:
         # Start Waitress WSGI server
+        # IMPORTANT: Bind to 0.0.0.0 for Railway
         serve(
             app,
-            host='127.0.0.1',  # Localhost only
-            port=8080,
+            host='0.0.0.0',  # Changed from 127.0.0.1
+            port=port,
             threads=4,
             channel_timeout=120,
             cleanup_interval=30,
