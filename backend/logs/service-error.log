@@ -18296,3 +18296,57 @@ Traceback (most recent call last):
   File "C:\PVT-Tool\backend\app\__init__.py", line 6, in <module>
     from flask_migrate import Migrate
 ModuleNotFoundError: No module named 'flask_migrate'
+Traceback (most recent call last):
+  File "C:\PVT-Tool\backend\wsgi.py", line 13, in <module>
+    from app import create_app
+  File "C:\PVT-Tool\backend\app\__init__.py", line 6, in <module>
+    from flask_migrate import Migrate
+ModuleNotFoundError: No module named 'flask_migrate'
+Traceback (most recent call last):
+  File "C:\PVT-Tool\backend\wsgi.py", line 13, in <module>
+    from app import create_app
+  File "C:\PVT-Tool\backend\app\__init__.py", line 6, in <module>
+    from flask_migrate import Migrate
+ModuleNotFoundError: No module named 'flask_migrate'
+Traceback (most recent call last):
+  File "C:\PVT-Tool\backend\wsgi.py", line 13, in <module>
+    from app import create_app
+  File "C:\PVT-Tool\backend\app\__init__.py", line 6, in <module>
+    from flask_migrate import Migrate
+ModuleNotFoundError: No module named 'flask_migrate'
+Traceback (most recent call last):
+  File "C:\PVT-Tool\backend\wsgi.py", line 13, in <module>
+    from app import create_app
+  File "C:\PVT-Tool\backend\app\__init__.py", line 6, in <module>
+    from flask_migrate import Migrate
+ModuleNotFoundError: No module named 'flask_migrate'
+Traceback (most recent call last):
+  File "C:\PVT-Tool\backend\wsgi.py", line 13, in <module>
+    from app import create_app
+  File "C:\PVT-Tool\backend\app\__init__.py", line 6, in <module>
+    from flask_migrate import Migrate
+ModuleNotFoundError: No module named 'flask_migrate'
+Traceback (most recent call last):
+  File "C:\PVT-Tool\backend\wsgi.py", line 13, in <module>
+    from app import create_app
+  File "C:\PVT-Tool\backend\app\__init__.py", line 6, in <module>
+    from flask_migrate import Migrate
+ModuleNotFoundError: No module named 'flask_migrate'
+Traceback (most recent call last):
+  File "C:\PVT-Tool\backend\wsgi.py", line 13, in <module>
+    from app import create_app
+  File "C:\PVT-Tool\backend\app\__init__.py", line 6, in <module>
+    from flask_migrate import Migrate
+ModuleNotFoundError: No module named 'flask_migrate'
+Traceback (most recent call last):
+  File "C:\PVT-Tool\backend\wsgi.py", line 13, in <module>
+    from app import create_app
+  File "C:\PVT-Tool\backend\app\__init__.py", line 6, in <module>
+    from flask_migrate import Migrate
+ModuleNotFoundError: No module named 'flask_migrate'
+Traceback (most recent call last):
+  File "C:\PVT-Tool\backend\wsgi.py", line 13, in <module>
+    from app import create_app
+  File "C:\PVT-Tool\backend\app\__init__.py", line 6, in <module>
+    from flask_migrate import Migrate
+ModuleNotFoundError: No module named 'flask_migrate'

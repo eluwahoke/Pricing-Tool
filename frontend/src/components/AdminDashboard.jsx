@@ -3,6 +3,7 @@ import axios from "axios";
 import { clearSelectOptionsCache } from "../utils/selectOptions";
 import "../styles/admin.css";
 import API_BASE_URL from '../config/api';
+
 const AdminDashboard = ({ setCurrentView }) => {
   const [activeTab, setActiveTab] = useState("selectOptions");
   const [loading, setLoading] = useState(false);
@@ -13,7 +14,7 @@ const AdminDashboard = ({ setCurrentView }) => {
   const [toast, setToast] = useState(null);
   const fileInputRef = useRef(null);
 
-  // Data states
+  // Data states - ✅ Initialize as empty arrays
   const [quotes, setQuotes] = useState([]);
   const [selectOptions, setSelectOptions] = useState([]);
   const [baseRates, setBaseRates] = useState([]);
@@ -21,13 +22,11 @@ const AdminDashboard = ({ setCurrentView }) => {
   const [firstLossRates, setFirstLossRates] = useState([]);
   const [underwriters, setUnderwriters] = useState([]);
 
-
   const showToast = (message, type = "success") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 4000);
   };
 
-  // 🔄 ENHANCED: Function to invalidate cache after ANY changes
   const invalidateSelectOptionsCache = () => {
     console.log("🗑️ Clearing select options cache...");
     clearSelectOptionsCache();
@@ -38,46 +37,59 @@ const AdminDashboard = ({ setCurrentView }) => {
     fetchData();
   }, [activeTab]);
 
-const fetchData = async () => {
+  // ✅ FIXED: Removed $ before template literals
+  const fetchData = async () => {
     setLoading(true);
     try {
       switch (activeTab) {
         case "quotes":
-          const quotesRes = await axios.get(`${API_BASE_URL}/quotes`);
-          setQuotes(quotesRes.data || []);
+          const quotesRes = await axios.get(`${API_BASE_URL}/api/quotes`);
+          setQuotes(Array.isArray(quotesRes.data) ? quotesRes.data : []);
           break;
         case "selectOptions":
-          const optionsRes = await axios.get(`$${API_BASE_URL}/select-options`);
-          setSelectOptions(optionsRes.data || []);
+          const optionsRes = await axios.get(`${API_BASE_URL}/api/csv/select-options`);
+          setSelectOptions(Array.isArray(optionsRes.data) ? optionsRes.data : []);
           break;
         case "baseRates":
-          const baseRes = await axios.get(`$${API_BASE_URL}/base-rates`);
-          setBaseRates(baseRes.data || []);
+          const baseRes = await axios.get(`${API_BASE_URL}/api/csv/base-rates`);
+          setBaseRates(Array.isArray(baseRes.data) ? baseRes.data : []);
           break;
         case "countryRates":
-          const countryRes = await axios.get(`$${API_BASE_URL}/country-rates`);
-          setCountryRates(countryRes.data || []);
+          const countryRes = await axios.get(`${API_BASE_URL}/api/csv/country-rates`);
+          setCountryRates(Array.isArray(countryRes.data) ? countryRes.data : []);
           break;
         case "firstLossRates":
-          const flossRes = await axios.get(`$${API_BASE_URL}/first-loss-rates`);
-          setFirstLossRates(flossRes.data || []);
+          const flossRes = await axios.get(`${API_BASE_URL}/api/csv/first-loss-rates`);
+          setFirstLossRates(Array.isArray(flossRes.data) ? flossRes.data : []);
           break;
         case "underwriters":
-          const underwritersRes = await axios.get(`$${API_BASE_URL}/underwriters`);
-          setUnderwriters(underwritersRes.data || []);
+          const underwritersRes = await axios.get(`${API_BASE_URL}/api/csv/underwriters`);
+          setUnderwriters(Array.isArray(underwritersRes.data) ? underwritersRes.data : []);
           break;
         default:
           break;
       }
     } catch (error) {
       console.error("Error fetching data:", error);
+      console.error("Error details:", error.response?.data);
+      
+      // ✅ Set empty arrays on error
+      switch (activeTab) {
+        case "quotes": setQuotes([]); break;
+        case "selectOptions": setSelectOptions([]); break;
+        case "baseRates": setBaseRates([]); break;
+        case "countryRates": setCountryRates([]); break;
+        case "firstLossRates": setFirstLossRates([]); break;
+        case "underwriters": setUnderwriters([]); break;
+      }
+      
       showToast("Failed to fetch data", "error");
     } finally {
       setLoading(false);
     }
   };
 
-  // Export CSV
+  // ✅ FIXED: Export endpoints
   const handleExport = async () => {
     try {
       let endpoint = "";
@@ -85,27 +97,25 @@ const fetchData = async () => {
 
       switch (activeTab) {
         case "selectOptions":
-          endpoint = `$${API_BASE_URL}/export/select-options`;
+          endpoint = `${API_BASE_URL}/api/csv/export/select-options`;
           filename = "select_options.csv";
           break;
         case "baseRates":
-          endpoint = `$${API_BASE_URL}/export/base-rates`;
+          endpoint = `${API_BASE_URL}/api/csv/export/base-rates`;
           filename = "base_rates.csv";
           break;
         case "countryRates":
-          endpoint = `$${API_BASE_URL}/export/country-rates`;
+          endpoint = `${API_BASE_URL}/api/csv/export/country-rates`;
           filename = "country_rates.csv";
           break;
         case "firstLossRates":
-          endpoint = `$${API_BASE_URL}/export/first-loss-rates`;
+          endpoint = `${API_BASE_URL}/api/csv/export/first-loss-rates`;
           filename = "first_loss_rates.csv";
           break;
         case "underwriters":
-          endpoint = `$${API_BASE_URL}/export/underwriters`;
+          endpoint = `${API_BASE_URL}/api/csv/export/underwriters`;
           filename = "underwriters.csv";
-
           break;
-        
         default:
           showToast("Export not available for this tab", "error");
           return;
@@ -130,11 +140,11 @@ const fetchData = async () => {
     }
   };
 
-  // Import CSV
   const handleImportClick = () => {
     fileInputRef.current?.click();
   };
 
+  // ✅ FIXED: Import endpoints
   const handleFileChange = async (event) => {
     const file = event.target.files[0];
     if (!file) return;
@@ -144,21 +154,19 @@ const fetchData = async () => {
 
       switch (activeTab) {
         case "selectOptions":
-          endpoint = `$${API_BASE_URL}/import/select-options`;
+          endpoint = `${API_BASE_URL}/api/csv/import/select-options`;
           break;
         case "baseRates":
-          endpoint = `$${API_BASE_URL}/import/base-rates`;
+          endpoint = `${API_BASE_URL}/api/csv/import/base-rates`;
           break;
         case "countryRates":
-          endpoint = `$${API_BASE_URL}/import/country-rates`;
+          endpoint = `${API_BASE_URL}/api/csv/import/country-rates`;
           break;
         case "firstLossRates":
-          endpoint = `$${API_BASE_URL}/import/first-loss-rates`;
+          endpoint = `${API_BASE_URL}/api/csv/import/first-loss-rates`;
           break;
-
         case "underwriters":
-          endpoint = `$${API_BASE_URL}/import/underwriters`;
-          filename = "underwriters.csv";
+          endpoint = `${API_BASE_URL}/api/csv/import/underwriters`;
           break;
         default:
           showToast("Import not available for this tab", "error");
@@ -184,7 +192,6 @@ const fetchData = async () => {
         );
         fetchData();
         
-        // 🔄 ALWAYS invalidate cache after import
         if (activeTab === "selectOptions") {
           invalidateSelectOptionsCache();
         }
@@ -211,6 +218,7 @@ const fetchData = async () => {
     setShowModal(true);
   };
 
+  // ✅ FIXED: Delete endpoints
   const handleDelete = async (item, type) => {
     if (!window.confirm("Are you sure you want to delete this item?")) return;
 
@@ -218,25 +226,23 @@ const fetchData = async () => {
       let endpoint = "";
       switch (type) {
         case "quote":
-          endpoint = `${API_BASE_URL}/quotes/${item.id}`;
+          endpoint = `${API_BASE_URL}/api/quotes/${item.id}`;
           break;
         case "selectOption":
-          endpoint = `$${API_BASE_URL}/select-options/${item.category}/${item.value}`;
+          endpoint = `${API_BASE_URL}/api/csv/select-options/${item.category}/${item.value}`;
           break;
         case "baseRate":
-          endpoint = `$${API_BASE_URL}/base-rates/${encodeURIComponent(item.OCCUPANCY_SECURITY)}/${encodeURIComponent(item.POLICY_WORDING)}`;
+          endpoint = `${API_BASE_URL}/api/csv/base-rates/${encodeURIComponent(item.OCCUPANCY_SECURITY)}/${encodeURIComponent(item.POLICY_WORDING)}`;
           break;
         case "countryRate":
-          endpoint = `$${API_BASE_URL}/country-rates/${encodeURIComponent(item.COUNTRY)}`;
+          endpoint = `${API_BASE_URL}/api/csv/country-rates/${encodeURIComponent(item.COUNTRY)}`;
           break;
         case "firstLossRate":
-          endpoint = `$${API_BASE_URL}/first-loss-rates/${item.PCT_TOTAL_INSURED_VALUE}`;
+          endpoint = `${API_BASE_URL}/api/csv/first-loss-rates/${item.PCT_TOTAL_INSURED_VALUE}`;
           break;
         case "underwriter":
-            endpoint = `$${API_BASE_URL}/underwriters/${encodeURIComponent(item.regionalOffice)}/${encodeURIComponent(item.Name)}`;
-            break;
-
-
+          endpoint = `${API_BASE_URL}/api/csv/underwriters/${encodeURIComponent(item.regionalOffice)}/${encodeURIComponent(item.Name)}`;
+          break;
         default:
           return;
       }
@@ -245,7 +251,6 @@ const fetchData = async () => {
       showToast("Item deleted successfully ✅");
       fetchData();
       
-      // 🔄 Invalidate cache after delete
       if (type === "selectOption") {
         invalidateSelectOptionsCache();
       }
@@ -255,6 +260,7 @@ const fetchData = async () => {
     }
   };
 
+  // ✅ FIXED: Save endpoints
   const handleSave = async (formData) => {
     try {
       let endpoint = "";
@@ -263,41 +269,39 @@ const fetchData = async () => {
       switch (modalType) {
         case "selectOption":
           if (currentItem) {
-            endpoint = `$${API_BASE_URL}/select-options/${currentItem.category}/${currentItem.value}`;
+            endpoint = `${API_BASE_URL}/api/csv/select-options/${currentItem.category}/${currentItem.value}`;
           } else {
-            endpoint = `$${API_BASE_URL}/select-options`;
+            endpoint = `${API_BASE_URL}/api/csv/select-options`;
           }
           break;
         case "baseRate":
           if (currentItem) {
-            endpoint = `$${API_BASE_URL}/base-rates/${encodeURIComponent(currentItem.OCCUPANCY_SECURITY)}/${encodeURIComponent(currentItem.POLICY_WORDING)}`;
+            endpoint = `${API_BASE_URL}/api/csv/base-rates/${encodeURIComponent(currentItem.OCCUPANCY_SECURITY)}/${encodeURIComponent(currentItem.POLICY_WORDING)}`;
           } else {
-            endpoint = `$${API_BASE_URL}/base-rates`;
+            endpoint = `${API_BASE_URL}/api/csv/base-rates`;
           }
           break;
         case "countryRate":
           if (currentItem) {
-            endpoint = `$${API_BASE_URL}/country-rates/${encodeURIComponent(currentItem.COUNTRY)}`;
+            endpoint = `${API_BASE_URL}/api/csv/country-rates/${encodeURIComponent(currentItem.COUNTRY)}`;
           } else {
-            endpoint = `$${API_BASE_URL}/country-rates`;
+            endpoint = `${API_BASE_URL}/api/csv/country-rates`;
           }
           break;
         case "firstLossRate":
           if (currentItem) {
-            endpoint = `$${API_BASE_URL}/first-loss-rates/${currentItem.PCT_TOTAL_INSURED_VALUE}`;
+            endpoint = `${API_BASE_URL}/api/csv/first-loss-rates/${currentItem.PCT_TOTAL_INSURED_VALUE}`;
           } else {
-            endpoint = `$${API_BASE_URL}/first-loss-rates`;
+            endpoint = `${API_BASE_URL}/api/csv/first-loss-rates`;
           }
           break;
-
         case "underwriter":
           if (currentItem) {
-            endpoint = `$${API_BASE_URL}/underwriters/${currentItem.Name}`;
+            endpoint = `${API_BASE_URL}/api/csv/underwriters/${currentItem.regionalOffice}/${currentItem.Name}`;
           } else {
-            endpoint = `$${API_BASE_URL}/underwriters`;
+            endpoint = `${API_BASE_URL}/api/csv/underwriters`;
           }
-        break;
-  
+          break;
         default:
           return;
       }
@@ -307,7 +311,6 @@ const fetchData = async () => {
       setShowModal(false);
       fetchData();
       
-      // 🔄 Invalidate cache after save
       if (modalType === "selectOption") {
         invalidateSelectOptionsCache();
       }
@@ -317,7 +320,9 @@ const fetchData = async () => {
     }
   };
 
+  // ✅ FIXED: Add safety check for filterData
   const filterData = (data) => {
+    if (!Array.isArray(data)) return [];
     if (!searchTerm) return data;
     return data.filter((item) =>
       Object.values(item).some((val) =>
@@ -325,6 +330,7 @@ const fetchData = async () => {
       )
     );
   };
+
 
   const canImportExport = ["selectOptions", "baseRates", "countryRates", "firstLossRates"].includes(activeTab);
 
@@ -490,7 +496,10 @@ const fetchData = async () => {
 // Tab components remain the same as in original...
 // (Include all tab components: QuotesTab, SelectOptionsTab, BaseRatesTab, CountryRatesTab, FirstLossRatesTab, EditModal)
 
-const QuotesTab = ({ quotes, searchTerm, setSearchTerm, onDelete }) => (
+const QuotesTab = ({ quotes, searchTerm, setSearchTerm, onDelete }) => {
+  const safeQuotes = Array.isArray(quotes) ? quotes : [];
+
+  return (
   <>
     <div className="admin-section-header">
       <h2>Manage Quotes ({quotes.length})</h2>
@@ -546,10 +555,12 @@ const QuotesTab = ({ quotes, searchTerm, setSearchTerm, onDelete }) => (
         </table>
       </div>
     )}
-  </>
-);
+  </> );
+};
 
-const SelectOptionsTab = ({ options, searchTerm, setSearchTerm, onAdd, onEdit, onDelete }) => (
+const SelectOptionsTab = ({ options, searchTerm, setSearchTerm, onAdd, onEdit, onDelete }) => {
+  const safeData = Array.isArray(yourData) ? yourData : [];
+  return (
   <>
     <div className="admin-section-header">
       <h2>Select Field Options - Managed in CSV ({options.length})</h2>
@@ -629,8 +640,12 @@ const SelectOptionsTab = ({ options, searchTerm, setSearchTerm, onAdd, onEdit, o
     )}
   </>
 );
+};
 
-const BaseRatesTab = ({ rates, searchTerm, setSearchTerm, onAdd, onEdit, onDelete }) => (
+const BaseRatesTab = ({ rates, searchTerm, setSearchTerm, onAdd, onEdit, onDelete }) => {
+  const safeData = Array.isArray(yourData) ? yourData : [];
+  
+  return(
   <>
     <div className="admin-section-header">
       <h2>Base Rate Table - Managed in CSV ({rates.length})</h2>
@@ -699,8 +714,10 @@ const BaseRatesTab = ({ rates, searchTerm, setSearchTerm, onAdd, onEdit, onDelet
   </>
   
 );
-
-const UnderwritersTab = ({ underwriters, searchTerm, setSearchTerm, onAdd, onEdit, onDelete }) => (
+};
+const UnderwritersTab = ({ underwriters, searchTerm, setSearchTerm, onAdd, onEdit, onDelete }) => {
+  const safeData = Array.isArray(yourData) ? yourData : [];
+  return (
   <>
     <div className="admin-section-header">
       <h2>Underwriters List - Managed in CSV ({underwriters.length})</h2>
@@ -768,9 +785,13 @@ const UnderwritersTab = ({ underwriters, searchTerm, setSearchTerm, onAdd, onEdi
     )}
   </>
 );
+};
 
 
-const CountryRatesTab = ({ rates, searchTerm, setSearchTerm, onAdd, onEdit, onDelete }) => (
+const CountryRatesTab = ({ rates, searchTerm, setSearchTerm, onAdd, onEdit, onDelete }) => {
+  const safeData = Array.isArray(yourData) ? yourData : [];
+  
+  return (
   <>
     <div className="admin-section-header">
       <h2>Country Loading Factors - Managed in CSV ({rates.length})</h2>
@@ -834,7 +855,7 @@ const CountryRatesTab = ({ rates, searchTerm, setSearchTerm, onAdd, onEdit, onDe
     )}
   </>
 );
-
+} ;
 const FirstLossRatesTab = ({ rates, searchTerm, setSearchTerm, onAdd, onEdit, onDelete }) => (
   <>
     <div className="admin-section-header">
