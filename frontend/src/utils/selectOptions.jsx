@@ -113,7 +113,7 @@ export const getUnderwritersByRegion = async (regionalOffice, forceRefresh = fal
   }
 
   try {
-    const response = await axios.get(`${API_BASE_URL}/api/users/underwriters`, {
+    const response = await axios.get(`${API_BASE_URL}/api/csv/underwriters`, {
       params: { regional_office: regionalOffice }
     });
 
