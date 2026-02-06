@@ -96,7 +96,7 @@ const fetchOptions = async (category, forceRefresh = false) => {
 
 /**
  * Fetch underwriters by regional office
- * ✅ FIXED: Now uses path parameter format /api/csv/underwriters/{regionalOffice}
+ * ✅ FIXED: Response already has value/label format from backend
  */
 export const getUnderwritersByRegion = async (regionalOffice, forceRefresh = false) => {
   if (!regionalOffice) {
@@ -119,21 +119,16 @@ export const getUnderwritersByRegion = async (regionalOffice, forceRefresh = fal
   try {
     console.log(`🔍 Fetching underwriters for region: ${regionalOffice}`);
     
-    // ✅ FIXED: Use path parameter, not query parameter
-    // OLD (WRONG): axios.get(`${API_BASE_URL}/api/csv/underwriters`, { params: { regional_office: regionalOffice } })
-    // NEW (CORRECT): axios.get(`${API_BASE_URL}/api/csv/underwriters/${regionalOffice}`)
+    // Fetch from CSV endpoint
     const response = await axios.get(`${API_BASE_URL}/api/csv/underwriters/${regionalOffice}`);
     
     console.log(`✅ Raw response for ${regionalOffice}:`, response.data);
 
-    // Transform to react-select format
-    const options = response.data.map(uw => ({
-      value: uw.name,
-      label: uw.name,
-      regionalOffice: uw.regionalOffice
-    }));
+    // ✅ FIXED: Backend already returns {value, label} format, no transformation needed!
+    // Just use the data directly since it's already in the correct format
+    const options = response.data;
 
-    console.log(`✅ Transformed ${options.length} underwriters for ${regionalOffice}`);
+    console.log(`✅ Using ${options.length} underwriters for ${regionalOffice}`);
 
     // Cache the result
     optionsCache.set(cacheKey, {
