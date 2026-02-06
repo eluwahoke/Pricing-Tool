@@ -1,128 +1,187 @@
 // src/utils/selectOptions.js
+/**
+ * Select Options Utility
+ * Centralized utility for fetching dropdown options from the backend
+ * with caching and environment variable support
+ */
+
 import axios from 'axios';
+import API_BASE_URL from '../config/api';
 
-const API_BASE = 'http://localhost:8080/api/csv';
-
-// Cache for select options
-let selectOptionsCache = {};
-let cacheTimestamp = null;
+// Cache for select options (in-memory)
+const optionsCache = new Map();
 const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
 
-// Event emitter for cache invalidation
-const cacheInvalidationCallbacks = new Set();
+// Cache invalidation listeners
+const cacheInvalidationListeners = [];
 
+/**
+ * Register a callback to be called when cache is invalidated
+ */
 export const onCacheInvalidated = (callback) => {
-  cacheInvalidationCallbacks.add(callback);
-  return () => cacheInvalidationCallbacks.delete(callback);
+  cacheInvalidationListeners.push(callback);
+  return () => {
+    const index = cacheInvalidationListeners.indexOf(callback);
+    if (index > -1) {
+      cacheInvalidationListeners.splice(index, 1);
+    }
+  };
 };
 
-const notifyInvalidation = () => {
-  cacheInvalidationCallbacks.forEach(callback => callback());
+/**
+ * Invalidate all cached options
+ */
+export const invalidateCache = () => {
+  optionsCache.clear();
+  cacheInvalidationListeners.forEach(callback => callback());
 };
 
-export const fetchAllSelectOptions = async (forceRefresh = false) => {
-  if (!forceRefresh && cacheTimestamp && Date.now() - cacheTimestamp < CACHE_DURATION) {
-    console.log('📦 Using cached select options');
-    return selectOptionsCache;
-  }
-
-  console.log('🔄 Fetching fresh select options from server...');
-
-  try {
-    const response = await axios.get(`${API_BASE}/select-options`);
-    const options = response.data;
-
-    const organized = {};
-    options.forEach(opt => {
-      if (!organized[opt.category]) {
-        organized[opt.category] = [];
-      }
-      if (opt.active) {
-        organized[opt.category].push({
-          value: opt.value,
-          label: opt.label
-        });
-      }
-    });
-
-    selectOptionsCache = organized;
-    cacheTimestamp = Date.now();
-    
-    console.log('✅ Select options loaded:', Object.keys(organized));
-    return organized;
-  } catch (error) {
-    console.error('❌ Error fetching select options:', error);
-    return {};
-  }
-};
-
+/**
+ * Get options for a specific category
+ */
 export const getOptionsByCategory = async (category, forceRefresh = false) => {
   const allOptions = await fetchAllSelectOptions(forceRefresh);
-  const options = allOptions[category] || [];
-  console.log(`📦 Getting options for category '${category}':`, options.length, 'items');
-  return options;
+  return allOptions[category] || [];
 };
 
+/**
+ * Clear the cache (useful after admin updates)
+ */
 export const clearSelectOptionsCache = () => {
   console.log('🗑️ Clearing select options cache');
-  selectOptionsCache = {};
-  cacheTimestamp = null;
-  notifyInvalidation();
+  invalidateCache();
 };
 
+/**
+ * Refresh all select options from the server
+ */
 export const refreshSelectOptions = async () => {
-  console.log('🔄 Force refreshing select options...');
-  clearSelectOptionsCache();
-  return await fetchAllSelectOptions(true);
+  invalidateCache();
 };
 
-// ✅ ALL CORRECTED TO MATCH YOUR ACTUAL CATEGORIES:
-export const getRegionalOfficeOptions = (forceRefresh = false) => 
-  getOptionsByCategory('regionalOffice', forceRefresh);
+/**
+ * Generic function to fetch select options by category
+ */
+const fetchOptions = async (category, forceRefresh = false) => {
+  const cacheKey = `select-options-${category}`;
+  const now = Date.now();
 
-export const getOccupancyOptions = (forceRefresh = false) => 
-  getOptionsByCategory('occupancy', forceRefresh);
+  // Check cache first (unless force refresh)
+  if (!forceRefresh && optionsCache.has(cacheKey)) {
+    const cached = optionsCache.get(cacheKey);
+    if (now - cached.timestamp < CACHE_DURATION) {
+      return cached.data;
+    }
+  }
 
-export const getSecurityOptions = (forceRefresh = false) => 
-  getOptionsByCategory('security', forceRefresh);
+  try {
+    const response = await axios.get(`${API_BASE_URL}/api/csv/select-options/${category}`);
+    const options = response.data.map(item => ({
+      value: item.value,
+      label: item.label
+    }));
 
-export const getUwStatusOptions = (forceRefresh = false) => 
-  getOptionsByCategory('uwStatus', forceRefresh);
+    // Cache the result
+    optionsCache.set(cacheKey, {
+      data: options,
+      timestamp: now
+    });
 
-export const getReinsuranceTypeOptions = (forceRefresh = false) => 
-  getOptionsByCategory('reinsuranceType', forceRefresh);
-
-export const getCurrencyOptions = (forceRefresh = false) => 
-  getOptionsByCategory('currency', forceRefresh);
-
-export const getBoaOptions = (forceRefresh = false) => 
-  getOptionsByCategory('boa', forceRefresh);
-
-// ✅ FIXED: 'apw' not 'policyWording'
-export const getPolicyWordingOptions = (forceRefresh = false) => 
-  getOptionsByCategory('apw', forceRefresh);
-
-export const getProjectLocationOptions = (forceRefresh = false) => 
-  getOptionsByCategory('projectLocation', forceRefresh);
-
-// ✅ FIXED: 'countryRegion' not 'country'
-export const getCountryOptions = (forceRefresh = false) => 
-  getOptionsByCategory('countryRegion', forceRefresh);
-
-export const getUnderwritersByRegion = async (regionalOffice, forceRefresh = false) => {
-  if (!regionalOffice) {
-    console.warn('⚠️ No regional office provided for underwriters');
+    return options;
+  } catch (error) {
+    console.error(`Error fetching ${category} options:`, error);
     return [];
   }
-  
+};
+
+/**
+ * Fetch underwriters by regional office
+ * ✅ FIXED: Response already has value/label format from backend
+ */
+export const getUnderwritersByRegion = async (regionalOffice, forceRefresh = false) => {
+  if (!regionalOffice) {
+    console.warn('⚠️ No regional office provided');
+    return [];
+  }
+
+  const cacheKey = `underwriters-${regionalOffice}`;
+  const now = Date.now();
+
+  // Check cache
+  if (!forceRefresh && optionsCache.has(cacheKey)) {
+    const cached = optionsCache.get(cacheKey);
+    if (now - cached.timestamp < CACHE_DURATION) {
+      console.log(`📦 Using cached underwriters for ${regionalOffice}`);
+      return cached.data;
+    }
+  }
+
   try {
-    console.log(`🔥 Fetching underwriters for ${regionalOffice}...`);
-    const response = await axios.get(`${API_BASE}/underwriters/${regionalOffice.toLowerCase()}`);
-    const underwriters = response.data || [];
-    console.log(`✅ Loaded ${underwriters.length} underwriters for ${regionalOffice}`);
-    return underwriters;
+    console.log(`🔍 Fetching underwriters for region: ${regionalOffice}`);
+    
+    // Fetch from CSV endpoint
+    const response = await axios.get(`${API_BASE_URL}/api/csv/underwriters/${regionalOffice}`);
+    
+    console.log(`✅ Raw response for ${regionalOffice}:`, response.data);
+
+    // ✅ FIXED: Backend already returns {value, label} format, no transformation needed!
+    // Just use the data directly since it's already in the correct format
+    const options = response.data;
+
+    console.log(`✅ Using ${options.length} underwriters for ${regionalOffice}`);
+
+    // Cache the result
+    optionsCache.set(cacheKey, {
+      data: options,
+      timestamp: now
+    });
+
+    return options;
   } catch (error) {
     console.error(`❌ Error fetching underwriters for ${regionalOffice}:`, error);
+    console.error('Error details:', error.response?.data || error.message);
+    return [];
+  }
+};
+
+// Specific option fetchers
+export const getOccupancyOptions = (forceRefresh) => fetchOptions('occupancy', forceRefresh);
+export const getSecurityOptions = (forceRefresh) => fetchOptions('security', forceRefresh);
+export const getUwStatusOptions = (forceRefresh) => fetchOptions('uw_status', forceRefresh);
+export const getCurrencyOptions = (forceRefresh) => fetchOptions('currency', forceRefresh);
+export const getRegionalOfficeOptions = (forceRefresh) => fetchOptions('regional_office', forceRefresh);
+export const getPolicyWordingOptions = (forceRefresh) => fetchOptions('apw', forceRefresh);
+export const getBoaOptions = (forceRefresh) => fetchOptions('boa', forceRefresh);
+export const getCountryOptions = (forceRefresh) => fetchOptions('country', forceRefresh);
+export const getProjectLocationOptions = (forceRefresh) => fetchOptions('project_location', forceRefresh);
+export const getDeductibleOptions = (forceRefresh) => fetchOptions('deductible', forceRefresh);
+
+/**
+ * Get all select options at once (useful for admin)
+ */
+export const getAllSelectOptions = async (forceRefresh = false) => {
+  const cacheKey = 'all-select-options';
+  const now = Date.now();
+
+  if (!forceRefresh && optionsCache.has(cacheKey)) {
+    const cached = optionsCache.get(cacheKey);
+    if (now - cached.timestamp < CACHE_DURATION) {
+      return cached.data;
+    }
+  }
+
+  try {
+    const response = await axios.get(`${API_BASE_URL}/api/csv/select-options`);
+    
+    // Cache the result
+    optionsCache.set(cacheKey, {
+      data: response.data,
+      timestamp: now
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching all select options:', error);
     return [];
   }
 };
