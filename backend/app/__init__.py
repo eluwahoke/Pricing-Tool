@@ -1,10 +1,8 @@
-﻿# app/__init__.py
-"""
-Application factory for PVT Tool Backend
-"""
-from flask import Flask, jsonify
+﻿"""Application factory for PVT Tool Backend"""
+from flask import Flask, jsonify, request
 from flask_migrate import Migrate
 from flask_cors import CORS
+import os
 
 migrate = Migrate()
 
@@ -12,41 +10,42 @@ def create_app():
     """Create and configure Flask application"""
     app = Flask(__name__)
     
-    # Load configuration
+    # Configuration
     from .config import Config
     app.config.from_object(Config)
     
-    # Initialize extensions
+    # Extensions
     from .extensions import db, bcrypt
     db.init_app(app)
     bcrypt.init_app(app)
     migrate.init_app(app, db)
     
-    # ===================================================================
-    # CORS Configuration - Allow frontend to access backend
-    # ===================================================================
-    CORS(app, 
-         resources={r"/api/*": {
-            "origins": "*",  # Allow all origins
-            "supports_credentials": False  # Must be False when using "*"
-         }})
+    # CORS
+    CORS(app, resources={
+        r"/api/*": {
+            "origins": ["https://*.vercel.app", "http://localhost:*"],
+            "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+            "allow_headers": ["Content-Type", "Authorization"],
+            "supports_credentials": False,
+            "max_age": 3600
+        }
+    })
     
-    # ===================================================================
-    # Import models to ensure they're registered with SQLAlchemy
-    # ===================================================================
+    @app.after_request
+    def after_request(response):
+        origin = request.headers.get('Origin')
+        if origin:
+            response.headers['Access-Control-Allow-Origin'] = origin
+            response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS'
+            response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization'
+        return response
+    
+    # Models
     with app.app_context():
         from .models.users import User
         from .models.quote import Quote
-        
-        # Optional: Import config models if using database
-        try:
-            from .models.config import SelectOption, BaseRate, CountryRate, FirstLossRate
-        except ImportError:
-            pass  # Config models may not exist if using CSV only
     
-    # ===================================================================
-    # Register Blueprints
-    # ===================================================================
+    # Blueprints
     from .routes.user_routes import user_bp
     from .routes.quote_routes import quote_bp
     from .routes.csv_routes import csv_bp
@@ -55,19 +54,10 @@ def create_app():
     app.register_blueprint(quote_bp)
     app.register_blueprint(csv_bp)
     
-    # ===================================================================
-    # Health Check Endpoint
-    # ===================================================================
+    # Health check
     @app.route("/health")
-    @app.route("/api/health")
     def health():
-        """Health check endpoint"""
-        return jsonify({
-            "status": "ok",
-            "service": "PVT Backend",
-            "version": "1.0.0"
-        }), 200
-    
+        return jsonify({"status": "ok", "service": "PVT Backend"}), 200
     # ===================================================================
     # Error Handlers
     # ===================================================================
