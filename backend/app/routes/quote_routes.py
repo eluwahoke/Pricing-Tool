@@ -1,4 +1,4 @@
-# quote_routes.py - Updated with regional filtering
+# app/routes/quote_routes.py - FIXED VERSION
 from flask import Blueprint, request, jsonify
 from ..extensions import db
 from ..models.quote import Quote
@@ -10,12 +10,12 @@ from uuid import uuid4, UUID
 from ..services.quote_service import create_quote_atomic
 import traceback
 
+# ✅ FIX: Add url_prefix to the blueprint
+quote_bp = Blueprint("quote_bp", __name__, url_prefix="/api")
 
-quote_bp = Blueprint("quote_bp", __name__)
 
-
-# --- calculate premium ---
-@quote_bp.route("/api/calculate-premium", methods=["POST"])
+# ✅ FIX: Remove /api from the route (it's now in the blueprint prefix)
+@quote_bp.route("/calculate-premium", methods=["POST"])
 def calculate_premium_route():
     data = request.get_json()
     if not data:
@@ -31,12 +31,12 @@ def calculate_premium_route():
         return jsonify({"success": False, "message": str(e)}), 500
 
 
-# --- save quote ---
-@quote_bp.route("/api/quotes", methods=["POST"])
+# ✅ FIX: Update all other routes - remove /api prefix
+@quote_bp.route("/quotes", methods=["POST"])
 def save_quote():
     """Save a new quote to the database."""
     print("\n" + "="*60)
-    print("📝 SAVE QUOTE REQUEST RECEIVED")
+    print("💾 SAVE QUOTE REQUEST RECEIVED")
     print("="*60)
     
     data = request.get_json()
@@ -77,7 +77,7 @@ def save_quote():
         quote = create_quote_atomic(
             insured=insured,
             user_id=user.id,
-            regional_office=user.regional_office,  # ✅ Use user's regional office
+            regional_office=user.regional_office,
             payload=quote_payload
         )
         
@@ -104,22 +104,16 @@ def save_quote():
         }), 500
 
 
-# ✅ UPDATED: get all quotes with regional filtering
-@quote_bp.route("/api/quotes", methods=["GET"])
+@quote_bp.route("/quotes", methods=["GET"])
 def get_quotes():
-    """
-    Get quotes filtered by user's regional office.
-    Admins can see all quotes if they pass ?all=true
-    """
+    """Get quotes filtered by user's regional office."""
     try:
         user_id_str = request.args.get('user_id')
         show_all = request.args.get('all', 'false').lower() == 'true'
         regional_office = request.args.get('regional_office')
         
-        # Start with base query
         query = Quote.query
         
-        # ✅ CRITICAL: Filter by regional office unless admin requests all
         if not show_all and regional_office:
             print(f"🔍 Filtering quotes by regional office: {regional_office}")
             query = query.filter_by(regional_office=regional_office)
@@ -128,7 +122,6 @@ def get_quotes():
         else:
             print("⚠️ Warning: No regional office filter applied")
         
-        # Additional user_id filter if provided
         if user_id_str:
             try:
                 user_uuid = UUID(user_id_str)
@@ -147,26 +140,20 @@ def get_quotes():
         result = []
 
         for q in quotes:
-            # Extract nested data
             quote_payload = q.data or {}
             quote_data = quote_payload.get("quoteData", {})
             premium_calcs = quote_payload.get("premiumCalculations", {})
             
-            # Helper function to safely get nested values
             def get_label(obj, default=""):
                 if isinstance(obj, dict):
                     return obj.get("label", obj.get("value", default))
                 return obj if obj else default
             
-            # Build flattened response for table display
             flat_quote = {
-                # Core identifiers
                 "id": q.id,
                 "reference_number": q.reference_number,
                 "user_id": str(q.user_id),
-                "regional_office": q.regional_office,  # ✅ Include regional office
-                
-                # Basic fields
+                "regional_office": q.regional_office,
                 "insured": quote_data.get("insured", ""),
                 "cedant": quote_data.get("cedant", ""),
                 "broker": quote_data.get("broker", ""),
@@ -174,8 +161,6 @@ def get_quotes():
                 "city": quote_data.get("city", ""),
                 "region": quote_data.get("region", ""),
                 "comment": quote_data.get("comment", ""),
-                
-                # Dropdown fields (extract labels)
                 "regionalOffice": get_label(quote_data.get("regionalOffice")),
                 "currency": get_label(quote_data.get("currency")),
                 "occupancy": get_label(quote_data.get("occupancy")),
@@ -186,22 +171,14 @@ def get_quotes():
                 "policyWording": get_label(quote_data.get("policyWording")),
                 "reinsuranceType": get_label(quote_data.get("reinsuranceType")),
                 "projectLocation": get_label(quote_data.get("projectLocation")),
-                
-                # Dates
                 "startDate": quote_data.get("startDate"),
                 "endDate": quote_data.get("endDate"),
-                
-                # Location
                 "latitude": quote_data.get("latitude", ""),
                 "longitude": quote_data.get("longitude", ""),
-                
-                # Commission fields
                 "ceedingCommission": quote_data.get("ceedingCommission", 0),
                 "brokerage": quote_data.get("brokerage", 0),
                 "tax": quote_data.get("tax", 0),
                 "otherDeductions": quote_data.get("otherDeductions", 0),
-                
-                # Premium fields from calculations
                 "calculated_premium": premium_calcs.get("final_premium", 0),
                 "adjusted_premium": quote_data.get("adjustedPremium", 0),
                 "discountLoadingFactor": quote_data.get("discountLoadingFactor", 0),
@@ -209,16 +186,12 @@ def get_quotes():
                 "netPremium": premium_calcs.get("net_premium", 0),
                 "finalRate": premium_calcs.get("final_rate_percent", 0),
                 "totalSumInsured": premium_calcs.get("total_sum_insured", 0),
-                
-                # Additional risk fields
                 "warCoverageRequired": get_label(quote_data.get("warCoverageRequired")),
                 "miningRisk": get_label(quote_data.get("miningRisk")),
                 "governmentAsset": get_label(quote_data.get("governmentAsset")),
                 "pastThreats": get_label(quote_data.get("pastThreats")),
                 "constructionRisk": get_label(quote_data.get("constructionRisk")),
                 "levelOfCompletion": quote_data.get("levelOfCompletion", ""),
-                
-                # Limits
                 "terrorismLimit": quote_data.get("terrorismLimit", ""),
                 "lossLimit": get_label(quote_data.get("lossLimit")),
                 "propDamageLimit": get_label(quote_data.get("propDamageLimit")),
@@ -226,28 +199,16 @@ def get_quotes():
                 "arcLiability": get_label(quote_data.get("arcLiability")),
                 "topLocLimit": quote_data.get("topLocLimit", ""),
                 "arcShare": quote_data.get("arcShare", ""),
-                
-                # Policy details
                 "t3i": quote_data.get("t3i", ""),
-                
-                # Subjectivities
                 "subjective1": quote_data.get("subjective1", ""),
                 "subjective2": quote_data.get("subjective2", ""),
                 "subjective3": quote_data.get("subjective3", ""),
-                
-                # Deductibles
                 "pdDeductable": get_label(quote_data.get("pdDeductable")),
                 "biDeductable": get_label(quote_data.get("biDeductable")),
                 "tplDeductable": get_label(quote_data.get("tplDeductable")),
-                
-                # Selection
                 "selection": quote_data.get("premiumSelection", "original-premium"),
-                
-                # Timestamps
                 "created_at": q.created_at.isoformat() if q.created_at else None,
                 "updated_at": q.updated_at.isoformat() if q.updated_at else None,
-                
-                # Include full nested data for reconstruction
                 "quoteData": quote_data,
                 "premiumCalculations": premium_calcs,
             }
@@ -262,13 +223,9 @@ def get_quotes():
         return jsonify({"success": False, "message": str(e)}), 500
 
 
-# --- search quotes by reference ---
-@quote_bp.route("/api/quotes/search", methods=["GET"])
+@quote_bp.route("/quotes/search", methods=["GET"])
 def search_quotes():
-    """
-    Search quotes by reference number.
-    ✅ Filtered by user's regional office
-    """
+    """Search quotes by reference number."""
     reference = request.args.get('reference', '')
     regional_office = request.args.get('regional_office')
     
@@ -276,12 +233,10 @@ def search_quotes():
         return jsonify({"success": False, "message": "Reference parameter required"}), 400
     
     try:
-        # Build query with regional filter
         query = Quote.query.filter(
             Quote.reference_number.ilike(f'%{reference}%')
         )
         
-        # ✅ Filter by regional office
         if regional_office:
             query = query.filter_by(regional_office=regional_office)
             print(f"🔍 Search filtered by regional office: {regional_office}")
@@ -316,13 +271,9 @@ def search_quotes():
         return jsonify({"success": False, "message": str(e)}), 500
 
 
-# --- delete quote by reference number ---
-@quote_bp.route("/api/quotes/ref/<string:reference_number>", methods=["DELETE"])
+@quote_bp.route("/quotes/ref/<string:reference_number>", methods=["DELETE"])
 def delete_quote(reference_number):
-    """
-    Delete a quote.
-    ✅ Should verify user owns the quote or is admin (not implemented here for simplicity)
-    """
+    """Delete a quote."""
     try:
         quote = Quote.query.filter_by(reference_number=reference_number).first()
         if not quote:
@@ -339,8 +290,7 @@ def delete_quote(reference_number):
         return jsonify({"success": False, "message": str(e)}), 500
 
 
-# --- update quote ---
-@quote_bp.route("/api/quotes/ref/<string:reference_number>", methods=["PUT"])
+@quote_bp.route("/quotes/ref/<string:reference_number>", methods=["PUT"])
 def update_quote(reference_number):
     """Update an existing quote"""
     data = request.get_json()
@@ -352,7 +302,6 @@ def update_quote(reference_number):
         if not quote:
             return jsonify({"success": False, "message": "Quote not found"}), 404
 
-        # Update the entire data payload
         quote_payload = data.get("quote_payload", {})
         quote.data = quote_payload
         quote.updated_at = datetime.utcnow()
