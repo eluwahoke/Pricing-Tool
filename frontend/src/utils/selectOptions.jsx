@@ -147,13 +147,13 @@ export const getUnderwritersByRegion = async (regionalOffice, forceRefresh = fal
 // Specific option fetchers
 export const getOccupancyOptions = (forceRefresh) => fetchOptions('occupancy', forceRefresh);
 export const getSecurityOptions = (forceRefresh) => fetchOptions('security', forceRefresh);
-export const getUwStatusOptions = (forceRefresh) => fetchOptions('uw_status', forceRefresh);
+export const getUwStatusOptions = (forceRefresh) => fetchOptions('uwStatus', forceRefresh);
 export const getCurrencyOptions = (forceRefresh) => fetchOptions('currency', forceRefresh);
-export const getRegionalOfficeOptions = (forceRefresh) => fetchOptions('regional_office', forceRefresh);
+export const getRegionalOfficeOptions = (forceRefresh) => fetchOptions('regionalOffice', forceRefresh);
 export const getPolicyWordingOptions = (forceRefresh) => fetchOptions('apw', forceRefresh);
 export const getBoaOptions = (forceRefresh) => fetchOptions('boa', forceRefresh);
-export const getCountryOptions = (forceRefresh) => fetchOptions('country', forceRefresh);
-export const getProjectLocationOptions = (forceRefresh) => fetchOptions('project_location', forceRefresh);
+export const getCountryOptions = (forceRefresh) => fetchOptions('countryRegion', forceRefresh);
+export const getProjectLocationOptions = (forceRefresh) => fetchOptions('projectLocation', forceRefresh);
 export const getDeductibleOptions = (forceRefresh) => fetchOptions('deductible', forceRefresh);
 
 /**
