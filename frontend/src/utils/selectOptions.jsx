@@ -35,6 +35,7 @@ export const invalidateCache = () => {
   optionsCache.clear();
   cacheInvalidationListeners.forEach(callback => callback());
 };
+
 /**
  * Get options for a specific category
  */
@@ -48,9 +49,7 @@ export const getOptionsByCategory = async (category, forceRefresh = false) => {
  */
 export const clearSelectOptionsCache = () => {
   console.log('🗑️ Clearing select options cache');
-  selectOptionsCache = {};
-  cacheTimestamp = null;
-  notifyInvalidation();
+  invalidateCache();
 };
 
 /**
@@ -97,9 +96,13 @@ const fetchOptions = async (category, forceRefresh = false) => {
 
 /**
  * Fetch underwriters by regional office
+ * ✅ FIXED: Now uses path parameter format /api/csv/underwriters/{regionalOffice}
  */
 export const getUnderwritersByRegion = async (regionalOffice, forceRefresh = false) => {
-  if (!regionalOffice) return [];
+  if (!regionalOffice) {
+    console.warn('⚠️ No regional office provided');
+    return [];
+  }
 
   const cacheKey = `underwriters-${regionalOffice}`;
   const now = Date.now();
@@ -108,16 +111,29 @@ export const getUnderwritersByRegion = async (regionalOffice, forceRefresh = fal
   if (!forceRefresh && optionsCache.has(cacheKey)) {
     const cached = optionsCache.get(cacheKey);
     if (now - cached.timestamp < CACHE_DURATION) {
+      console.log(`📦 Using cached underwriters for ${regionalOffice}`);
       return cached.data;
     }
   }
 
   try {
-    const response = await axios.get(`${API_BASE_URL}/api/csv/underwriters`, {
-      params: { regional_office: regionalOffice }
-    });
+    console.log(`🔍 Fetching underwriters for region: ${regionalOffice}`);
+    
+    // ✅ FIXED: Use path parameter, not query parameter
+    // OLD (WRONG): axios.get(`${API_BASE_URL}/api/csv/underwriters`, { params: { regional_office: regionalOffice } })
+    // NEW (CORRECT): axios.get(`${API_BASE_URL}/api/csv/underwriters/${regionalOffice}`)
+    const response = await axios.get(`${API_BASE_URL}/api/csv/underwriters/${regionalOffice}`);
+    
+    console.log(`✅ Raw response for ${regionalOffice}:`, response.data);
 
-    const options = response.data.underwriters || [];
+    // Transform to react-select format
+    const options = response.data.map(uw => ({
+      value: uw.name,
+      label: uw.name,
+      regionalOffice: uw.regionalOffice
+    }));
+
+    console.log(`✅ Transformed ${options.length} underwriters for ${regionalOffice}`);
 
     // Cache the result
     optionsCache.set(cacheKey, {
@@ -127,7 +143,8 @@ export const getUnderwritersByRegion = async (regionalOffice, forceRefresh = fal
 
     return options;
   } catch (error) {
-    console.error(`Error fetching underwriters for ${regionalOffice}:`, error);
+    console.error(`❌ Error fetching underwriters for ${regionalOffice}:`, error);
+    console.error('Error details:', error.response?.data || error.message);
     return [];
   }
 };
