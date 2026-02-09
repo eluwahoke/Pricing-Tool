@@ -67,20 +67,14 @@ const Quotation = ({ setCurrentView, quoteData, setQuoteData, currentUser }) => 
     setAdditionalDiscount(value);
     setQuoteData((prev) => ({ ...prev, discountLoadingFactor: value }));
   };
-  // remove after fix
-    console.log('=== DEBUG INFO ===');
-    console.log('API_ENDPOINTS object:', API_ENDPOINTS);
-    console.log('CALCULATE_PREMIUM value:', API_ENDPOINTS.CALCULATE_PREMIUM);
-    console.log('Type:', typeof API_ENDPOINTS.CALCULATE_PREMIUM);
-    console.log('==================');
-  //
+
   const calculatePremium = async () => {
     setIsCalculating(true);
     setMessage("");
 
     try {
       const response = await axios.post(
-        "${API_BASE_URL}/api/calculate-premium",
+        `${API_BASE_URL}/api/calculate-premium`,
         quoteData,
         { headers: { "Content-Type": "application/json" } }
       );
@@ -205,11 +199,23 @@ const saveQuote = async () => {
       });
     }
     
-     
+    // ✅ STEP 3: Clean quote data before sending
+    console.log("🧹 Cleaning quote data before save...");
     const cleanedQuoteData = cleanQuoteData(quoteData);
+    console.log("✅ Cleaned quoteData:", cleanedQuoteData);
+    
+    // ✅ STEP 4: Determine if this is UPDATE or CREATE
     const isUpdate = !!(quoteData.id || quoteData.referenceNo);
+    const quoteId = quoteData.id;
     const referenceNo = quoteData.referenceNo || quoteData.reference_number;
     
+    console.log(`📝 Operation type: ${isUpdate ? 'UPDATE' : 'CREATE'}`);
+    if (isUpdate) {
+      console.log(`   - Quote ID: ${quoteId}`);
+      console.log(`   - Reference: ${referenceNo}`);
+    }
+    
+    // ✅ STEP 5: Build complete payload with referral metadata
     const payload = {
       username: currentUser?.username || currentUser?.name || "system",
       regionalOffice: quoteData.regionalOffice?.label || quoteData.regionalOffice || "",
@@ -223,41 +229,57 @@ const saveQuote = async () => {
         },
         premiumCalculations: premiumCalculations,
         selectedPremium: selectedPremium,
+        
+        referralConditions: {
+          hasReferrals: referrals.length > 0,
+          referralCount: referrals.length,
+          conditions: referrals.map(r => ({
+            type: r.type,
+            severity: r.severity,
+            message: r.message
+          })),
+          checkedAt: new Date().toISOString(),
+          checkedBy: currentUser?.username || "system"
+        },
+        
         timestamp: new Date().toISOString(),
       }
     };
 
+    console.log("📤 Sending payload to backend:", payload);
+
+    // ✅ STEP 6: Send to backend - UPDATE or CREATE
     let response;
     
     if (isUpdate) {
-      // ✅ FIXED - UPDATE existing quote
-      console.log('🔄 Updating quote:', referenceNo);
-      console.log('URL:', `${API_ENDPOINTS.QUOTES}/ref/${referenceNo}`);
-      
+      // UPDATE existing quote
+      console.log(`🔄 Updating existing quote: ${referenceNo}`);
       response = await axios.put(
-        `${API_ENDPOINTS.QUOTES}/ref/${referenceNo}`,  // ✅ Template literal is OK here
+        `${API_BASE_URL}/api/quotes/ref/${referenceNo}`,
         payload,
         { headers: { "Content-Type": "application/json" } }
       );
     } else {
-      // ✅ FIXED - CREATE new quote
-      console.log('➕ Creating new quote');
-      console.log('URL:', API_ENDPOINTS.QUOTES);
-      
+      // CREATE new quote
+      console.log("➕ Creating new quote");
       response = await axios.post(
-        API_ENDPOINTS.QUOTES,  // ✅ Not a template literal!
+        `${API_BASE_URL}/api/quotes`,
         payload,
         { headers: { "Content-Type": "application/json" } }
       );
     }
 
-    console.log('✅ Save response:', response.data);
-
+    // ✅ STEP 7: Handle response
     if (response.data.success) {
       const operation = isUpdate ? "updated" : "saved";
-      setMessage(`✅ Quote ${operation} successfully!`);
-      toast.success(`✅ Quote ${operation} successfully!`);
+      const savedMessage = referrals.length > 0
+        ? `✅ Quote ${operation} successfully with ${referrals.length} referral condition(s) flagged for Central Operations review.`
+        : `✅ Quote ${operation} successfully!`;
       
+      setMessage(savedMessage);
+      toast.success(savedMessage, { autoClose: 5000 });
+      
+      // Update quoteData with response (for new quotes, get the generated reference)
       if (!isUpdate) {
         setQuoteData(prev => ({
           ...prev,
@@ -266,6 +288,13 @@ const saveQuote = async () => {
           id: response.data.quote_id,
         }));
       }
+      
+      console.log(`✅ Quote ${operation}:`, {
+        id: response.data.quote_id || quoteId,
+        reference: response.data.reference_number || referenceNo,
+        referrals: referrals.length,
+        operation: isUpdate ? 'UPDATE' : 'CREATE'
+      });
     } else {
       const errorMsg = `Save failed: ${response.data.message}`;
       setMessage(errorMsg);
@@ -273,11 +302,7 @@ const saveQuote = async () => {
     }
   } catch (error) {
     console.error("❌ Error saving quote:", error);
-    console.error("Response:", error.response?.data);
-    
-    const errorMsg = error.response?.data?.error || 
-                     error.response?.data?.message ||
-                     "Failed to save quote. Please try again.";
+    const errorMsg = error.response?.data?.error || "Failed to save quote. Please try again.";
     setMessage(errorMsg);
     toast.error(errorMsg);
   } finally {
