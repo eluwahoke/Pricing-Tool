@@ -14,6 +14,7 @@ import API_BASE_URL from './config/api';  // ✅ Import API config
 import LoginView from './components/LoginView';
 import CreateProfileView from './components/CreateProfileView';
 import ForgotPasswordView from './components/ForgotPasswordView';
+import HomeView from './components/HomeView';
 import LandingView from './components/LandingView';
 import BasicInfo from "./components/BasicInfo";
 import RiskDetails from "./components/RiskDetails";
@@ -23,6 +24,7 @@ import QuotePage from './components/QuotationsView';
 import PageWrapper from "./components/PageWrapper";
 import AdminDashboard from "./components/AdminDashboard";
 import PDFPreview from "./components/PDFPreview";
+import ProfileView from "./components/ProfileView";
 
 function App() {
   const [currentView, setCurrentView] = useState('login');
@@ -103,7 +105,7 @@ function App() {
       const data = await response.json();
       if (data.success) {
         setCurrentUser(data.user);
-        setCurrentView('landing');
+        setCurrentView('home');
         setMessage('Login successful!');
       } else {
         setMessage('Invalid credentials. Please try again.');
@@ -292,6 +294,14 @@ function App() {
             setCurrentView={setCurrentView}
           />
         );
+      case 'home':
+        return (
+          <HomeView
+            currentUser={currentUser}
+            handleLogout={handleLogout}
+            setCurrentView={setCurrentView}
+          />
+        );
       case 'landing':
         return (
           <LandingView 
@@ -350,6 +360,15 @@ function App() {
             setCurrentView={setCurrentView}
             setQuoteData={setQuoteData}
             currentUser={currentUser}  
+          />
+        );
+      case 'profile':
+        return (
+          <ProfileView
+            currentUser={currentUser}
+            setCurrentUser={setCurrentUser}
+            handleLogout={handleLogout}
+            setCurrentView={setCurrentView}
           />
         );
       case 'admin':

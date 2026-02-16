@@ -3,9 +3,9 @@ import axios from "axios";
 import { InputNumber } from "primereact/inputnumber";
 import { cleanQuoteData } from "../utils/cleanQuoteData";
 import API_BASE_URL from '../config/api';
-import { 
+import {
   useComprehensiveReferralValidation,
-  validateAllReferralConditions 
+  validateAllReferralConditions
 } from "../hooks/useComprehensiveReferralValidation";
 import { toast } from "react-toastify";
 
@@ -19,7 +19,7 @@ const Quotation = ({ setCurrentView, quoteData, setQuoteData, currentUser }) => 
   const [discountError, setDiscountError] = useState("");
 
 
-   // ✅ Determine if editing existing quote
+  // ✅ Determine if editing existing quote
   const isEditingExisting = !!(quoteData.id || quoteData.referenceNo);
   const displayReference = quoteData.referenceNo || quoteData.reference_number || 'New Quote';
 
@@ -139,176 +139,176 @@ const Quotation = ({ setCurrentView, quoteData, setQuoteData, currentUser }) => 
     }
   };
 
-// ✅ UPDATED SAVE QUOTE FUNCTION - Handles both CREATE and UPDATE
+  // ✅ UPDATED SAVE QUOTE FUNCTION - Handles both CREATE and UPDATE
 
-const saveQuote = async () => {
-  setIsSaving(true);
-  setMessage("");
-  
-  try {
-    // ✅ STEP 1: Validate all referral conditions
-    console.log("🔍 Checking referral conditions before save...");
-    const referrals = validateAllReferralConditions(quoteData);
-    
-    // ✅ STEP 2: Display referral summary if any exist
-    if (referrals.length > 0) {
-      console.log(`⚠️ Found ${referrals.length} referral condition(s):`, referrals);
-      
-      const errors = referrals.filter(r => r.severity === 'error');
-      const warnings = referrals.filter(r => r.severity === 'warning');
-      
-      let summaryMessage = `📋 REFERRAL SUMMARY:\n\n`;
-      
-      if (errors.length > 0) {
-        summaryMessage += `❌ EXCLUSIONS (${errors.length}):\n`;
-        errors.forEach((err, idx) => {
-          summaryMessage += `${idx + 1}. ${err.message}\n`;
-        });
-        summaryMessage += `\n`;
-      }
-      
-      if (warnings.length > 0) {
-        summaryMessage += `⚠️ REFERRALS REQUIRED (${warnings.length}):\n`;
-        warnings.forEach((warn, idx) => {
-          summaryMessage += `${idx + 1}. ${warn.message}\n`;
-        });
-      }
-      
-      summaryMessage += `\n📝 This quote will be saved with referral flags for Central Operations review.`;
-      
-      toast.info(summaryMessage, {
-        autoClose: 10000,
-        style: {
-          whiteSpace: 'pre-line',
-          minWidth: '500px',
-          fontSize: '13px',
-          lineHeight: '1.5'
+  const saveQuote = async () => {
+    setIsSaving(true);
+    setMessage("");
+
+    try {
+      // ✅ STEP 1: Validate all referral conditions
+      console.log("🔍 Checking referral conditions before save...");
+      const referrals = validateAllReferralConditions(quoteData);
+
+      // ✅ STEP 2: Display referral summary if any exist
+      if (referrals.length > 0) {
+        console.log(`⚠️ Found ${referrals.length} referral condition(s):`, referrals);
+
+        const errors = referrals.filter(r => r.severity === 'error');
+        const warnings = referrals.filter(r => r.severity === 'warning');
+
+        let summaryMessage = `📋 REFERRAL SUMMARY:\n\n`;
+
+        if (errors.length > 0) {
+          summaryMessage += `❌ EXCLUSIONS (${errors.length}):\n`;
+          errors.forEach((err, idx) => {
+            summaryMessage += `${idx + 1}. ${err.message}\n`;
+          });
+          summaryMessage += `\n`;
         }
-      });
-      
-      console.log("📊 Referral Summary:", {
-        total: referrals.length,
-        errors: errors.length,
-        warnings: warnings.length,
-        details: referrals
-      });
-    } else {
-      console.log("✅ No referral conditions detected");
-      toast.success("✅ No referral conditions - quote can proceed normally", {
-        autoClose: 3000
-      });
-    }
-    
-    // ✅ STEP 3: Clean quote data before sending
-    console.log("🧹 Cleaning quote data before save...");
-    const cleanedQuoteData = cleanQuoteData(quoteData);
-    console.log("✅ Cleaned quoteData:", cleanedQuoteData);
-    
-    // ✅ STEP 4: Determine if this is UPDATE or CREATE
-    const isUpdate = !!(quoteData.id || quoteData.referenceNo);
-    const quoteId = quoteData.id;
-    const referenceNo = quoteData.referenceNo || quoteData.reference_number;
-    
-    console.log(`📝 Operation type: ${isUpdate ? 'UPDATE' : 'CREATE'}`);
-    if (isUpdate) {
-      console.log(`   - Quote ID: ${quoteId}`);
-      console.log(`   - Reference: ${referenceNo}`);
-    }
-    
-    // ✅ STEP 5: Build complete payload with referral metadata
-    const payload = {
-      username: currentUser?.username || currentUser?.name || "system",
-      regionalOffice: quoteData.regionalOffice?.label || quoteData.regionalOffice || "",
-      insured: quoteData.insured || "",
-      
-      quote_payload: {
-        quoteData: {
-          ...cleanedQuoteData,
-          premiumSelection: selectedPremium,
-          selection: selectedPremium,
-        },
-        premiumCalculations: premiumCalculations,
-        selectedPremium: selectedPremium,
-        
-        referralConditions: {
-          hasReferrals: referrals.length > 0,
-          referralCount: referrals.length,
-          conditions: referrals.map(r => ({
-            type: r.type,
-            severity: r.severity,
-            message: r.message
-          })),
-          checkedAt: new Date().toISOString(),
-          checkedBy: currentUser?.username || "system"
-        },
-        
-        timestamp: new Date().toISOString(),
+
+        if (warnings.length > 0) {
+          summaryMessage += `⚠️ REFERRALS REQUIRED (${warnings.length}):\n`;
+          warnings.forEach((warn, idx) => {
+            summaryMessage += `${idx + 1}. ${warn.message}\n`;
+          });
+        }
+
+        summaryMessage += `\n📝 This quote will be saved with referral flags for Central Operations review.`;
+
+        toast.info(summaryMessage, {
+          autoClose: 10000,
+          style: {
+            whiteSpace: 'pre-line',
+            minWidth: '500px',
+            fontSize: '13px',
+            lineHeight: '1.5'
+          }
+        });
+
+        console.log("📊 Referral Summary:", {
+          total: referrals.length,
+          errors: errors.length,
+          warnings: warnings.length,
+          details: referrals
+        });
+      } else {
+        console.log("✅ No referral conditions detected");
+        toast.success("✅ No referral conditions - quote can proceed normally", {
+          autoClose: 3000
+        });
       }
-    };
 
-    console.log("📤 Sending payload to backend:", payload);
+      // ✅ STEP 3: Clean quote data before sending
+      console.log("🧹 Cleaning quote data before save...");
+      const cleanedQuoteData = cleanQuoteData(quoteData);
+      console.log("✅ Cleaned quoteData:", cleanedQuoteData);
 
-    // ✅ STEP 6: Send to backend - UPDATE or CREATE
-    let response;
-    
-    if (isUpdate) {
-      // UPDATE existing quote
-      console.log(`🔄 Updating existing quote: ${referenceNo}`);
-      response = await axios.put(
-        `${API_BASE_URL}/api/quotes/ref/${referenceNo}`,
-        payload,
-        { headers: { "Content-Type": "application/json" } }
-      );
-    } else {
-      // CREATE new quote
-      console.log("➕ Creating new quote");
-      response = await axios.post(
-        `${API_BASE_URL}/api/quotes`,
-        payload,
-        { headers: { "Content-Type": "application/json" } }
-      );
-    }
+      // ✅ STEP 4: Determine if this is UPDATE or CREATE
+      const isUpdate = !!(quoteData.id || quoteData.referenceNo);
+      const quoteId = quoteData.id;
+      const referenceNo = quoteData.referenceNo || quoteData.reference_number;
 
-    // ✅ STEP 7: Handle response
-    if (response.data.success) {
-      const operation = isUpdate ? "updated" : "saved";
-      const savedMessage = referrals.length > 0
-        ? `✅ Quote ${operation} successfully with ${referrals.length} referral condition(s) flagged for Central Operations review.`
-        : `✅ Quote ${operation} successfully!`;
-      
-      setMessage(savedMessage);
-      toast.success(savedMessage, { autoClose: 5000 });
-      
-      // Update quoteData with response (for new quotes, get the generated reference)
-      if (!isUpdate) {
-        setQuoteData(prev => ({
-          ...prev,
-          referenceNo: response.data.reference_number,
-          reference_number: response.data.reference_number,
-          id: response.data.quote_id,
-        }));
+      console.log(`📝 Operation type: ${isUpdate ? 'UPDATE' : 'CREATE'}`);
+      if (isUpdate) {
+        console.log(`   - Quote ID: ${quoteId}`);
+        console.log(`   - Reference: ${referenceNo}`);
       }
-      
-      console.log(`✅ Quote ${operation}:`, {
-        id: response.data.quote_id || quoteId,
-        reference: response.data.reference_number || referenceNo,
-        referrals: referrals.length,
-        operation: isUpdate ? 'UPDATE' : 'CREATE'
-      });
-    } else {
-      const errorMsg = `Save failed: ${response.data.message}`;
+
+      // ✅ STEP 5: Build complete payload with referral metadata
+      const payload = {
+        username: currentUser?.username || currentUser?.name || "system",
+        regionalOffice: quoteData.regionalOffice?.label || quoteData.regionalOffice || "",
+        insured: quoteData.insured || "",
+
+        quote_payload: {
+          quoteData: {
+            ...cleanedQuoteData,
+            premiumSelection: selectedPremium,
+            selection: selectedPremium,
+          },
+          premiumCalculations: premiumCalculations,
+          selectedPremium: selectedPremium,
+
+          referralConditions: {
+            hasReferrals: referrals.length > 0,
+            referralCount: referrals.length,
+            conditions: referrals.map(r => ({
+              type: r.type,
+              severity: r.severity,
+              message: r.message
+            })),
+            checkedAt: new Date().toISOString(),
+            checkedBy: currentUser?.username || "system"
+          },
+
+          timestamp: new Date().toISOString(),
+        }
+      };
+
+      console.log("📤 Sending payload to backend:", payload);
+
+      // ✅ STEP 6: Send to backend - UPDATE or CREATE
+      let response;
+
+      if (isUpdate) {
+        // UPDATE existing quote
+        console.log(`🔄 Updating existing quote: ${referenceNo}`);
+        response = await axios.put(
+          `${API_BASE_URL}/api/quotes/ref/${referenceNo}`,
+          payload,
+          { headers: { "Content-Type": "application/json" } }
+        );
+      } else {
+        // CREATE new quote
+        console.log("➕ Creating new quote");
+        response = await axios.post(
+          `${API_BASE_URL}/api/quotes`,
+          payload,
+          { headers: { "Content-Type": "application/json" } }
+        );
+      }
+
+      // ✅ STEP 7: Handle response
+      if (response.data.success) {
+        const operation = isUpdate ? "updated" : "saved";
+        const savedMessage = referrals.length > 0
+          ? `✅ Quote ${operation} successfully with ${referrals.length} referral condition(s) flagged for Central Operations review.`
+          : `✅ Quote ${operation} successfully!`;
+
+        setMessage(savedMessage);
+        toast.success(savedMessage, { autoClose: 5000 });
+
+        // Update quoteData with response (for new quotes, get the generated reference)
+        if (!isUpdate) {
+          setQuoteData(prev => ({
+            ...prev,
+            referenceNo: response.data.reference_number,
+            reference_number: response.data.reference_number,
+            id: response.data.quote_id,
+          }));
+        }
+
+        console.log(`✅ Quote ${operation}:`, {
+          id: response.data.quote_id || quoteId,
+          reference: response.data.reference_number || referenceNo,
+          referrals: referrals.length,
+          operation: isUpdate ? 'UPDATE' : 'CREATE'
+        });
+      } else {
+        const errorMsg = `Save failed: ${response.data.message}`;
+        setMessage(errorMsg);
+        toast.error(errorMsg);
+      }
+    } catch (error) {
+      console.error("❌ Error saving quote:", error);
+      const errorMsg = error.response?.data?.error || "Failed to save quote. Please try again.";
       setMessage(errorMsg);
       toast.error(errorMsg);
+    } finally {
+      setIsSaving(false);
     }
-  } catch (error) {
-    console.error("❌ Error saving quote:", error);
-    const errorMsg = error.response?.data?.error || "Failed to save quote. Please try again.";
-    setMessage(errorMsg);
-    toast.error(errorMsg);
-  } finally {
-    setIsSaving(false);
-  }
-};
+  };
 
   const generateQuote = () => {
     if (!premiumCalculations) {
@@ -377,296 +377,231 @@ const saveQuote = async () => {
   };
 
   return (
-    <div className="pricing-tool-container">
-      <header className="landing-header">
-        <img 
-          src="/arclogo2.png" 
-          alt="ARC Logo" 
-          className="arc-logo"
-        />       
-        
-        {/* ✅ UPDATED HEADER - Shows edit status */}
-        <div className="quote-header-title">
-          <h1>
-            {isEditingExisting ? '✏️ Editing Quote' : '➕ New Quote'} - {displayReference}
-          </h1>
+    <div className="luxury-form-container">
+      {/* Luxury Form Header */}
+      <header className="luxury-form-header">
+        <div className="form-header-left">
+          <div className="form-header-icon-wrapper">
+            <span>🧮</span>
+          </div>
+          <div className="form-header-title-group">
+            <h1 className="form-header-title">Premium Quotation</h1>
+            <span className="form-header-subtitle">Step 4 of 4: Financial Summary & Finalization</span>
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
           {isEditingExisting && (
-            <div className="edit-badge">
-              ⚠️ Editing existing quote - Save will overwrite
+            <div style={{ background: 'rgba(255,255,255,0.1)', padding: '5px 12px', borderRadius: '20px', fontSize: '11px', border: '1px solid var(--color-secondary)' }}>
+              <span style={{ color: 'var(--color-secondary)', marginRight: '5px' }}>✏️</span>
+              EDITING: {displayReference}
             </div>
           )}
-        </div>
-
-        <div>
-          <button onClick={() => setCurrentView("landing")} className="btn-back">
-            Back to Dashboard
+          <button onClick={() => setCurrentView("home")} className="btn-luxury-secondary" style={{ border: '1px solid rgba(255,255,255,0.3)' }}>
+            Home
           </button>
-          <button onClick={() => setCurrentView("additionalRiskDetail")} className="btn-back">
-            Back
+          <button onClick={() => setCurrentView("landing")} className="btn-luxury-secondary" style={{ border: '1px solid rgba(255,255,255,0.3)' }}>
+            Dashboard
+          </button>
+          <button onClick={() => setCurrentView("additionalRiskDetail")} className="btn-luxury-secondary" style={{ border: '1px solid rgba(255,255,255,0.3)', color: '#fff' }}>
+            Back to Step 3
           </button>
         </div>
       </header>
 
-      <main className="tool-main">
-        <div className="tool-content">
-          {/* ✅ Show info banner for existing quotes */}
-          {isEditingExisting && (
-            <div className="edit-info-banner">
-              <span className="banner-icon">ℹ️</span>
-              <div className="banner-content">
-                <strong>Editing Existing Quote</strong>
-                <p className="banner-text">
-                  You are editing quote <strong>{displayReference}</strong>. 
-                  Clicking "Save Quote" will update and overwrite the existing quote data.
-                  Original created date: {quoteData.created_at ? new Date(quoteData.created_at).toLocaleDateString() : 'N/A'}
-                </p>
-              </div>
-            </div>
-          )}
+      <div className="luxury-form-card">
+        {/* Progress Stepper */}
+        <div className="progress-stepper">
+          <div className="step-item completed">
+            <div className="step-dot">✓</div>
+            <span className="step-label">Basic Info</span>
+          </div>
+          <div className="step-item completed">
+            <div className="step-dot">✓</div>
+            <span className="step-label">Risk Details</span>
+          </div>
+          <div className="step-item completed">
+            <div className="step-dot">✓</div>
+            <span className="step-label">Additional</span>
+          </div>
+          <div className="step-item active">
+            <div className="step-dot">4</div>
+            <span className="step-label">Quotation</span>
+          </div>
+        </div>
 
+
+        <div className="quotation-content">
           {message && (
-            <div className={`message ${message.includes('success') || message.includes('successfully') ? 'success' : 'error'}`}>
-              {message}
+            <div className={`message-banner ${message.includes('success') || message.includes('successfully') ? 'success' : 'error'}`}
+              style={{ padding: '15px', borderRadius: '8px', marginBottom: '25px', display: 'flex', alignItems: 'center', gap: '10px', background: message.includes('success') ? 'rgba(40, 167, 69, 0.1)' : 'rgba(220, 53, 69, 0.1)', color: message.includes('success') ? '#28a745' : '#dc3545', border: `1px solid ${message.includes('success') ? '#28a745' : '#dc3545'}` }}>
+              <span>{message.includes('success') ? '✅' : '❌'}</span>
+              <span>{message}</span>
             </div>
           )}
 
-          {/* Row 6 - Commissions */}
-          <div className="form-row-four">
-            <div className="form-group">
-              <label>Ceeding Commission</label>
-              <InputNumber
-                id="ceedingCommission"
-                value={quoteData.ceedingCommission ?? null}
-                onValueChange={(e) =>
-                  handleInputChange({
-                    target: { id: "ceedingCommission", value: e.value },
-                  })
-                }
-                mode="decimal"
-                min={0}
-                max={100}
-                step={0.1}
-                suffix="%"
-                useGrouping={false}
-                className="form-input w-full"
-              />
-            </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '30px', marginBottom: '40px' }}>
+            {/* Left Column - Financial Dedusections & Commission */}
+            <section>
+              <h2 style={{ fontSize: '18px', color: 'var(--color-primary)', borderBottom: '2px solid var(--border-light)', paddingBottom: '10px', marginBottom: '20px' }}>
+                Deductions & Commissions
+              </h2>
 
-            <div className="form-group">
-              <label>Brokerage</label>
-              <InputNumber
-                id="brokerage"
-                value={quoteData.brokerage ?? null}
-                onValueChange={(e) =>
-                  handleInputChange({
-                    target: { id: "brokerage", value: e.value },
-                  })
-                }
-                mode="decimal"
-                min={0}
-                max={100}
-                step={0.1}
-                suffix="%"
-                useGrouping={false}
-                className="form-input w-full"
-              />
-            </div>
-
-            <div className="form-group">
-              <label>Tax</label>
-              <InputNumber
-                id="tax"
-                value={quoteData.tax ?? null}
-                onValueChange={(e) =>
-                  handleInputChange({
-                    target: { id: "tax", value: e.value },
-                  })
-                }
-                mode="decimal"
-                min={0}
-                max={100}
-                step={0.1}
-                suffix="%"
-                useGrouping={false}
-                className="form-input w-full"
-              />
-            </div>
-
-            <div className="form-group">
-              <label>Other Deductions</label>
-              <InputNumber
-                id="otherDeductions"
-                value={quoteData.otherDeductions ?? null}
-                onValueChange={(e) =>
-                  handleInputChange({
-                    target: { id: "otherDeductions", value: e.value },
-                  })
-                }
-                mode="decimal"
-                min={0}
-                max={100}
-                step={0.1}
-                suffix="%"
-                useGrouping={false}
-                className="form-input w-full"
-              />
-            </div>
-          </div>
-
-          {/* Premium Display Section */}
-          {premiumCalculations && (
-            <div className="form-seperator">
-              <h3>Premium Calculation Results</h3>
-              <div className="form-row">
-                <div className="form-group">
-                  <label>Final Premium</label>
-                  <input
-                    type="text"
-                    className="form-input"
-                    value={premiumCalculations.final_premium.toLocaleString() || ''}
-                    readOnly
+              <div className="luxury-form-row">
+                <div className="luxury-form-group">
+                  <label className="luxury-label">Cedant Commission</label>
+                  <InputNumber
+                    value={quoteData.ceedingCommission ?? null}
+                    onValueChange={(e) => handleInputChange({ target: { id: "ceedingCommission", value: e.value } })}
+                    mode="decimal" suffix="%" min={0} max={100} inputClassName="luxury-input"
+                  />
+                </div>
+                <div className="luxury-form-group">
+                  <label className="luxury-label">Brokerage</label>
+                  <InputNumber
+                    value={quoteData.brokerage ?? null}
+                    onValueChange={(e) => handleInputChange({ target: { id: "brokerage", value: e.value } })}
+                    mode="decimal" suffix="%" min={0} max={100} inputClassName="luxury-input"
                   />
                 </div>
               </div>
-            </div>
-          )}
 
-          {/* Premium Computation */}
-          <div className="form-row">
-            <div className="form-group">
-              <button
-                onClick={calculatePremium}
-                disabled={isCalculating}
-                className="btn-primary"
-              >
-                {isCalculating ? 'Computing...' : 'Compute Premium'}
-              </button>
-            </div>
-
-            <div className="form-group">
-              <button
-                onClick={recomputePremium}
-                disabled={isCalculating || !premiumCalculations}
-                className="btn-secondary"
-              >
-                {isCalculating ? 'Recomputing...' : 'Recompute Premium'}
-              </button>
-            </div>
-          </div>
-
-          {premiumCalculations?.rate_components && (
-            <div className>
-              <h4></h4>
-              <div className="form-row">
-                <div className="form-group">
-                  <label>Discount</label>
-                  <input
-                    type="text"
-                    className="form-input"
-                    value={premiumCalculations.rate_components.deductible_discount * 100}
-                    readOnly
+              <div className="luxury-form-row">
+                <div className="luxury-form-group">
+                  <label className="luxury-label">Tax</label>
+                  <InputNumber
+                    value={quoteData.tax ?? null}
+                    onValueChange={(e) => handleInputChange({ target: { id: "tax", value: e.value } })}
+                    mode="decimal" suffix="%" min={0} max={100} inputClassName="luxury-input"
+                  />
+                </div>
+                <div className="luxury-form-group">
+                  <label className="luxury-label">Other Deductions</label>
+                  <InputNumber
+                    value={quoteData.otherDeductions ?? null}
+                    onValueChange={(e) => handleInputChange({ target: { id: "otherDeductions", value: e.value } })}
+                    mode="decimal" suffix="%" min={0} max={100} inputClassName="luxury-input"
                   />
                 </div>
               </div>
-            </div>
-          )}
 
-          {/* Adjusted Premium Section */}
-          {premiumCalculations && (
-            <div className="form-row">
-              <div className="form-group">
-                <label>Discount / Loading Factor (%)</label>
-                <input
-                  type="number"
-                  className="form-input"
-                  id="discountLoadingFactor"
-                  value={quoteData.discountLoadingFactor ?? ""}
-                  step={1}
-                  onChange={(e) => {
-                    let value = parseFloat(e.target.value);
-                    if (isNaN(value)) {
-                      setQuoteData((prev) => ({
-                        ...prev,
-                        discountLoadingFactor: 0
-                      }));
-                      return;
-                    }
+              <div style={{ marginTop: '30px', display: 'flex', gap: '15px' }}>
+                <button
+                  onClick={calculatePremium}
+                  disabled={isCalculating}
+                  className="btn-luxury-primary"
+                  style={{ flex: 1, padding: '15px' }}
+                >
+                  {isCalculating ? '🧮 Calculating...' : 'Calculate Premium Results'}
+                </button>
+                <button
+                  onClick={recomputePremium}
+                  disabled={isCalculating || !premiumCalculations}
+                  className="btn-luxury-gold"
+                  style={{ flex: 1, padding: '15px' }}
+                >
+                  {isCalculating ? '⏳ Updating...' : 'Update Adjustment'}
+                </button>
+              </div>
+            </section>
 
-                    const deductibleDiscount =
-                      premiumCalculations?.rate_components?.deductible_discount || 0;
-                    const deductiblePct = deductibleDiscount * 100;
-                    const totalDiscount = deductiblePct + Math.abs(Math.min(0, value));
-                    
-                    if (value < 0) {
-                      if (totalDiscount > 20) {
-                        const maxAdditionalDiscount = 20 - deductiblePct;
-                        alert(
-                          `Total discount cannot exceed 20%.\n\n` +
-                          `Current deductible discount: ${deductiblePct.toFixed(2)}%\n` +
-                          `Maximum additional discount allowed: ${maxAdditionalDiscount.toFixed(2)}%\n` +
-                          `You entered: ${Math.abs(value).toFixed(2)}%`
-                        );
-                        return;
-                      }
-                    }
+            {/* Right Column - Results Display */}
+            <section>
+              <h2 style={{ fontSize: '18px', color: 'var(--color-primary)', borderBottom: '2px solid var(--border-light)', paddingBottom: '10px', marginBottom: '20px' }}>
+                Financial Summary (USD)
+              </h2>
 
-                    setQuoteData((prev) => ({
-                      ...prev,
-                      discountLoadingFactor: value
-                    }));
-                  }}
-                  placeholder="Negative for discount, positive for loading"
-                />
-                <small style={{ color: '#666', fontSize: '12px', marginTop: '4px', display: 'block' }}>
-                  Use negative values for discounts (max -20% total), positive for loadings (unlimited)
-                </small>
+              <div style={{ background: 'var(--bg-navy)', padding: '25px', borderRadius: '15px', color: '#fff', boxShadow: 'var(--shadow-lg)', position: 'relative', overflow: 'hidden' }}>
+                <div style={{ position: 'absolute', top: '-20px', right: '-20px', fontSize: '100px', opacity: 0.1 }}>📊</div>
+
+                {!premiumCalculations ? (
+                  <div style={{ textAlign: 'center', padding: '20px', border: '1px dashed rgba(255,255,255,0.3)', borderRadius: '10px' }}>
+                    <p style={{ margin: 0, opacity: 0.7 }}>Awaiting premium calculation...</p>
+                  </div>
+                ) : (
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '15px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '8px' }}>
+                      <span style={{ opacity: 0.7 }}>Gross Premium</span>
+                      <span style={{ fontWeight: 'bold' }}>{premiumCalculations.gross_premium.toLocaleString()}</span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '8px' }}>
+                      <span style={{ opacity: 0.7 }}>Net Premium</span>
+                      <span style={{ fontWeight: 'bold' }}>{premiumCalculations.net_premium.toLocaleString()}</span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '8px' }}>
+                      <span style={{ opacity: 0.7 }}>ARC Liability</span>
+                      <span style={{ fontWeight: 'bold' }}>{premiumCalculations.arc_liability_usd.toLocaleString()}</span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '10px', background: 'rgba(255,255,255,0.1)', padding: '12px', borderRadius: '8px' }}>
+                      <span style={{ fontWeight: 'bold', color: 'var(--color-secondary)' }}>FINAL PREMIUM</span>
+                      <span style={{ fontWeight: 'bold', fontSize: '20px', color: 'var(--color-secondary)' }}>
+                        ${premiumCalculations.final_premium.toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+                )}
               </div>
 
-              <div className="form-group">
-                <label>Adjusted Premium</label>
-                <input
-                  type="number"
-                  className="form-input"
-                  id="adjustedPremium"
-                  value={quoteData.adjustedPremium || ""}
-                  onChange={handleInputChange}
-                  placeholder="Manual adjustment if needed"
-                  disabled
-                />
-              </div>
+              {premiumCalculations && (
+                <div style={{ marginTop: '25px' }}>
+                  <div className="luxury-form-group">
+                    <label className="luxury-label">Discount / Loading Factor (%)</label>
+                    <input
+                      type="number"
+                      className="luxury-input"
+                      value={quoteData.discountLoadingFactor ?? ""}
+                      onChange={(e) => {
+                        let value = parseFloat(e.target.value) || 0;
+                        setQuoteData(prev => ({ ...prev, discountLoadingFactor: value }));
+                      }}
+                      placeholder="Negative for discount, positive for loading"
+                    />
+                    <small style={{ color: '#888', fontStyle: 'italic', display: 'block', marginTop: '5px' }}>
+                      * Max cumulative discount: 20%
+                    </small>
+                  </div>
+                </div>
+              )}
+            </section>
+          </div>
 
-              <div className="form-group">
-                <label>Comment</label>
-                <input
-                  type="text"
-                  className="form-input"
+          {/* Comment & Final Selection Section */}
+          <section style={{ background: 'var(--bg-glass)', padding: '25px', borderRadius: '15px', border: '1px solid var(--border-light)', marginBottom: '30px' }}>
+            <h2 style={{ fontSize: '18px', color: 'var(--color-primary)', borderBottom: '2px solid var(--border-light)', paddingBottom: '10px', marginBottom: '20px' }}>
+              Final Verification & Remarks
+            </h2>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '30px' }}>
+              <div className="luxury-form-group">
+                <label className="luxury-label">Internal Remarks / Comments</label>
+                <textarea
+                  className="luxury-input"
+                  style={{ minHeight: '100px', padding: '12px' }}
                   id="comment"
                   value={quoteData.comment || ""}
                   onChange={handleInputChange}
-                  placeholder="Add any comments about this quote"
-                  required
+                  placeholder="Enter any additional context for this quotation..."
                 />
               </div>
-            </div>
-          )}
 
-          {/* Premium Selection */}
-          {premiumCalculations && (
-            <div className="form-row">
-              <div className="form-group">
-                <label>Premium Selection</label>
-                <div className="checkbox-group">
-                  <label>
+              <div className="luxury-form-group">
+                <label className="luxury-label">Premium Output Selection</label>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', padding: '10px' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', padding: '10px', background: selectedPremium === 'original-premium' ? 'rgba(33,35,73,0.05)' : 'transparent', borderRadius: '8px', border: `1px solid ${selectedPremium === 'original-premium' ? 'var(--color-primary)' : 'var(--border-light)'}` }}>
                     <input
                       type="radio"
                       name="premium"
                       value="original-premium"
                       checked={selectedPremium === "original-premium"}
                       onChange={handleRadioChange}
+                      style={{ width: '18px', height: '18px' }}
                     />
-                    Original Premium ({premiumCalculations.final_premium?.toLocaleString()})
+                    <div>
+                      <div style={{ fontWeight: 'bold', color: 'var(--color-primary)' }}>Original Premium</div>
+                      <div style={{ fontSize: '12px', opacity: 0.7 }}>As calculated by the standard algorithm</div>
+                    </div>
                   </label>
-                  <label>
+
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', padding: '10px', opacity: !quoteData.adjustedPremium ? 0.5 : 1, background: selectedPremium === 'adjusted-premium' ? 'rgba(33,35,73,0.05)' : 'transparent', borderRadius: '8px', border: `1px solid ${selectedPremium === 'adjusted-premium' ? 'var(--color-primary)' : 'var(--border-light)'}` }}>
                     <input
                       type="radio"
                       name="premium"
@@ -674,55 +609,57 @@ const saveQuote = async () => {
                       checked={selectedPremium === "adjusted-premium"}
                       onChange={handleRadioChange}
                       disabled={!quoteData.adjustedPremium}
+                      style={{ width: '18px', height: '18px' }}
                     />
-                    Adjusted Premium ({quoteData.adjustedPremium?.toLocaleString() || 'Not set'})
+                    <div>
+                      <div style={{ fontWeight: 'bold', color: 'var(--color-primary)' }}>Adjusted Premium</div>
+                      <div style={{ fontSize: '12px', opacity: 0.7 }}>Including manual overrides and factors</div>
+                    </div>
                   </label>
                 </div>
               </div>
             </div>
-          )}
+          </section>
 
-          {/* Action Buttons */}
-          <div className="form-row">
-            <div className="form-group">
+          {/* Final Actions */}
+          <div className="luxury-form-actions" style={{ padding: '30px', background: 'var(--bg-navy)', borderRadius: '15px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: '15px' }}>
               <button
                 type="button"
                 onClick={() => setCurrentView("pdf-preview")}
                 disabled={!quoteData.premiumCalculations}
-                className="generate-quote"
+                className="btn-luxury-secondary"
+                style={{ color: '#fff', border: '1px solid rgba(255,255,255,0.3)' }}
               >
-                Preview PDF
+                📄 Preview Official PDF
               </button>
-            </div>
-
-            <div className="form-group">
               <button
-                className="clear-quote"
+                className="btn-luxury-secondary"
+                style={{ color: 'var(--color-accent)', border: '1px solid var(--color-accent)' }}
                 onClick={clearQuote}
               >
-                Clear Quote
+                🗑️ Discard Changes
               </button>
             </div>
 
-
-
-            <div className="form-group">
-              <button
-                onClick={saveQuote}
-                disabled={isSaving || !premiumCalculations}
-                className={`btn-primary ${isEditingExisting ? 'btn-update' : ''}`}
-              >
-                {isSaving 
-                  ? (isEditingExisting ? 'Updating...' : 'Saving...') 
-                  : (isEditingExisting ? '💾 Update Quote' : '💾 Save New Quote')
-                }
-              </button>
-            </div>
+            <button
+              onClick={saveQuote}
+              disabled={isSaving || !premiumCalculations}
+              className="btn-luxury-gold"
+              style={{ padding: '15px 40px', fontSize: '16px', fontWeight: 'bold' }}
+            >
+              {isSaving
+                ? (isEditingExisting ? '🔄 Updating...' : '💾 Saving...')
+                : (isEditingExisting ? '💾 Update Final Quotation' : '💾 Register New Quote')
+              }
+            </button>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 };
+
+
 
 export default Quotation;

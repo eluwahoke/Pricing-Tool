@@ -1,0 +1,146 @@
+@import url('https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600;700&family=Cairo:wght@400;600;700&display=swap');
+
+:root {
+    /* ===== AFRICA RE BRAND COLORS (from official website) ===== */
+
+    /* Primary Colors */
+    --color-primary: #212349;
+    /* Navy Blue - Navigation, headers, primary sections */
+    --color-primary-dark: #111226;
+    /* Deep Navy - Overlays, deep backgrounds */
+    --color-secondary: #f7a600;
+    /* Signature Gold - Logo, highlights, accents */
+    --color-accent: #f7a600;
+    /* Africa Re Gold - Primary CTAs, important actions */
+
+    /* Neutral Colors */
+    --color-white: #ffffff;
+    --color-light-bg: #f3f8fa;
+    /* Light background - Subtle sections, footer */
+    --color-grey-100: #f8f9fa;
+    --color-grey-200: #e9ecef;
+    --color-grey-300: #dee2e6;
+    --color-grey-400: #ced4da;
+    --color-grey-500: #adb5bd;
+    --color-grey-600: #6c757d;
+    --color-grey-700: #495057;
+    --color-grey-800: #343a40;
+    --color-grey-900: #212529;
+
+    /* Text Colors */
+    --text-primary: #212349;
+    /* Navy for headings */
+    --text-secondary: #495057;
+    /* Grey for body text */
+    --text-muted: #6c757d;
+    --text-on-dark: #ffffff;
+    --text-on-gold: #212349;
+    /* Navy text on gold backgrounds */
+    --text-gold: #f7a600;
+    /* Gold for highlights */
+
+    /* Background Colors */
+    --bg-body: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-surface-secondary: #f3f8fa;
+    --bg-navy: #212349;
+    --bg-navy-deep: #111226;
+    --bg-gold: #f7a600;
+    --bg-overlay: rgba(33, 35, 73, 0.95);
+
+    /* Border Colors */
+    --border-light: #e0e0e0;
+    --border-medium: #ced4da;
+    --border-dark: #495057;
+    --border-navy: #212349;
+
+    /* Shadow System - Subtle and professional */
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-base: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+
+    /* ===== TYPOGRAPHY ===== */
+
+    /* Font Families - Matching Africa Re website */
+    --font-family: 'Titillium Web', 'Cairo', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-family-headings: 'Titillium Web', 'Cairo', sans-serif;
+
+    /* Font Weights */
+    --font-weight-light: 300;
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+
+    /* Font Sizes - Professional scale */
+    --font-size-xs: 0.75rem;
+    /* 12px */
+    --font-size-sm: 0.875rem;
+    /* 14px */
+    --font-size-base: 1rem;
+    /* 16px */
+    --font-size-lg: 1.125rem;
+    /* 18px */
+    --font-size-xl: 1.25rem;
+    /* 20px */
+    --font-size-2xl: 1.5rem;
+    /* 24px */
+    --font-size-3xl: 1.875rem;
+    /* 30px */
+    --font-size-4xl: 2.25rem;
+    /* 36px */
+    --font-size-5xl: 3rem;
+    /* 48px */
+    --font-size-6xl: 3.75rem;
+    /* 60px */
+
+    /* Line Heights */
+    --line-height-tight: 1.2;
+    --line-height-normal: 1.5;
+    --line-height-relaxed: 1.6;
+    --line-height-loose: 2;
+
+    /* ===== SPACING ===== */
+
+    /* Spacing Scale - Professional, generous spacing */
+    --spacing-xs: 0.25rem;
+    /* 4px */
+    --spacing-sm: 0.5rem;
+    /* 8px */
+    --spacing-md: 1rem;
+    /* 16px */
+    --spacing-lg: 1.5rem;
+    /* 24px */
+    --spacing-xl: 2rem;
+    /* 32px */
+    --spacing-2xl: 3rem;
+    /* 48px */
+    --spacing-3xl: 4rem;
+    /* 64px */
+    --spacing-4xl: 6rem;
+    /* 96px */
+
+    /* ===== BORDER RADIUS ===== */
+
+    /* Minimal rounding - Professional, rectangular aesthetic */
+    --radius-none: 0;
+    --radius-sm: 2px;
+    --radius-base: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-full: 9999px;
+
+    /* ===== TRANSITIONS ===== */
+
+    --transition-fast: 150ms ease-in-out;
+    --transition-base: 200ms ease-in-out;
+    --transition-slow: 300ms ease-in-out;
+
+    /* ===== ANIMATIONS ===== */
+
+    --animation-duration-fast: 200ms;
+    --animation-duration-base: 300ms;
+    --animation-duration-slow: 500ms;
+}

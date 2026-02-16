@@ -3,7 +3,7 @@ import Select from "react-select";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { InputNumber } from "primereact/inputnumber";
-import { 
+import {
   getPolicyWordingOptions,
   getBoaOptions,
   onCacheInvalidated,
@@ -17,7 +17,7 @@ const RiskDetails = ({ setCurrentView, quoteData, setQuoteData }) => {
   useComprehensiveReferralValidation(quoteData);
   const [errors, setErrors] = useState({});
   const [isRefreshing, setIsRefreshing] = useState(false);
-  
+
   // Dynamic select options state
   const [policyWordingOptions, setPolicyWordingOptions] = useState([]);
   const [boaOptions, setBoaOptions] = useState([]);
@@ -35,10 +35,10 @@ const RiskDetails = ({ setCurrentView, quoteData, setQuoteData }) => {
         getPolicyWordingOptions(forceRefresh),
         getBoaOptions(forceRefresh)
       ]);
-      
+
       console.log('📦 Loaded policy wording options:', policyWording.length);
       console.log('📦 Loaded boa options:', boa.length);
-      
+
       setPolicyWordingOptions(policyWording);
       setBoaOptions(boa);
       setLastCacheUpdate(Date.now());
@@ -94,13 +94,13 @@ const RiskDetails = ({ setCurrentView, quoteData, setQuoteData }) => {
   // ✅ Clean up any NaN values when component loads
   useEffect(() => {
     const numericFields = [
-      'propDamageLimit', 'businessintLimit', 'terrorismLimit', 
+      'propDamageLimit', 'businessintLimit', 'terrorismLimit',
       'tsi', 'lossLimit', 'topLocLimit', 'arcShare', 'arcLiability'
     ];
-    
+
     const cleanedData = {};
     let hasNaN = false;
-    
+
     numericFields.forEach(field => {
       const value = quoteData[field];
       if (typeof value === 'number' && isNaN(value)) {
@@ -109,7 +109,7 @@ const RiskDetails = ({ setCurrentView, quoteData, setQuoteData }) => {
         hasNaN = true;
       }
     });
-    
+
     if (hasNaN) {
       console.log('🧹 Cleaning NaN values from quoteData');
       setQuoteData(prev => ({ ...prev, ...cleanedData }));
@@ -173,60 +173,77 @@ const RiskDetails = ({ setCurrentView, quoteData, setQuoteData }) => {
     setQuoteData(prev => ({ ...prev, arcLiability }));
   };
 
-  if (loadingOptions) {
-    return (
-      <div className="pricing-tool-container">
-        <header className="landing-header">
-          <div className="logo-container">
-            <img src="/arclogo2.png" alt="ARC Logo" className="arc-logo" />
-          </div>
-          <h1>Risk Details</h1>
-        </header>
-        <main className="tool-main">
-          <div className="tool-content">
-            <div style={{ textAlign: 'center', padding: '40px' }}>
-              <div style={{ fontSize: '48px', marginBottom: '20px' }}>⏳</div>
-              <p>Loading form options from CSV...</p>
-            </div>
-          </div>
-        </main>
-      </div>
-    );
-  }
-
   return (
-    <div className="pricing-tool-container">
-      <header className="landing-header">
-        <div className="logo-container">
-          <img src="/arclogo2.png" alt="ARC Logo" className="arc-logo" />
+    <div className="luxury-form-container">
+      {/* Luxury Form Header */}
+      <header className="luxury-form-header">
+        <div className="form-header-left">
+          <div className="form-header-icon-wrapper">
+            <span>🛡️</span>
+          </div>
+          <div className="form-header-title-group">
+            <h1 className="form-header-title">Risk Details</h1>
+            <span className="form-header-subtitle">Step 2 of 4: Coverage & Limits</span>
+          </div>
         </div>
-        <h1>Risk Details</h1>
-        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-          <button 
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+          <button
             onClick={handleRefreshOptions}
             disabled={isRefreshing}
-            className="btn-secondary"
-            style={{ padding: '8px 16px' }}
-            title="Refresh dropdown options from CSV"
+            className="btn-luxury-gold"
           >
             {isRefreshing ? '🔄 Refreshing...' : '🔄 Refresh Options'}
           </button>
-          <small style={{ color: '#999', fontSize: '11px' }}>
-            Last updated: {new Date(lastCacheUpdate).toLocaleTimeString()}
-          </small>
-          <button onClick={() => setCurrentView("basicInfo")} className="btn-back">
-            Back
+          <div style={{ textAlign: 'right', marginRight: '10px' }}>
+            <div style={{ color: 'var(--color-secondary)', fontSize: '11px', fontWeight: 'bold' }}>
+              SECURE SYSTEM
+            </div>
+            <div style={{ color: '#999', fontSize: '10px' }}>
+              {new Date(lastCacheUpdate).toLocaleTimeString()}
+            </div>
+          </div>
+          <button onClick={() => setCurrentView("home")} className="btn-luxury-secondary" style={{ padding: '8px 16px', fontSize: '13px', color: '#fff', border: '1px solid rgba(255,255,255,0.3)' }}>
+            Home
+          </button>
+          <button onClick={() => setCurrentView("landing")} className="btn-luxury-secondary" style={{ padding: '8px 16px', fontSize: '13px', color: '#fff', border: '1px solid rgba(255,255,255,0.3)' }}>
+            Dashboard
+          </button>
+          <button onClick={() => setCurrentView("basicInfo")} className="btn-luxury-secondary" style={{ padding: '8px 16px', fontSize: '13px', color: '#fff', border: '1px solid rgba(255,255,255,0.3)' }}>
+            Back to Step 1
           </button>
         </div>
       </header>
 
-      <main className="tool-main">
-        <div className="tool-content">
+      <div className="luxury-form-card">
+        {/* Progress Stepper */}
+        <div className="progress-stepper">
+          <div className="step-item completed">
+            <div className="step-dot">✓</div>
+            <span className="step-label">Basic Info</span>
+          </div>
+          <div className="step-item active">
+            <div className="step-dot">2</div>
+            <span className="step-label">Risk Details</span>
+          </div>
+          <div className="step-item">
+            <div className="step-dot">3</div>
+            <span className="step-label">Additional</span>
+          </div>
+          <div className="step-item">
+            <div className="step-dot">4</div>
+            <span className="step-label">Quotation</span>
+          </div>
+        </div>
 
-          {/* Row 3 */}
-          <div className="form-row">
-            <div className="form-group">
-              <label>Property Damage Limit<span style={{ color: "red" }}>*</span></label>
+        <section style={{ marginBottom: '40px' }}>
+          <h2 style={{ fontSize: '18px', color: 'var(--color-primary)', borderBottom: '2px solid var(--border-light)', paddingBottom: '10px', marginBottom: '20px' }}>
+            Financial Limits & Liability
+          </h2>
+
+          {/* Row 1 - Limits */}
+          <div className="luxury-form-row">
+            <div className="luxury-form-group">
+              <label className="luxury-label">Property Damage Limit <span style={{ color: "var(--color-accent)" }}>*</span></label>
               <InputNumber
                 id="propDamageLimit"
                 value={getDisplayValue(quoteData.propDamageLimit)}
@@ -238,12 +255,14 @@ const RiskDetails = ({ setCurrentView, quoteData, setQuoteData }) => {
                 mode="decimal"
                 useGrouping={true}
                 min={0}
-                className={`form-input ${errors.propDamageLimit ? "input-error" : ""}`}
+                className={errors.propDamageLimit ? "luxury-input-error" : ""}
+                inputClassName="luxury-input"
               />
+              {errors.propDamageLimit && <span className="error-text">Required</span>}
             </div>
 
-            <div className="form-group">
-              <label>Business Interruption Limit</label>
+            <div className="luxury-form-group">
+              <label className="luxury-label">Business Interruption Limit</label>
               <InputNumber
                 id="businessintLimit"
                 value={getDisplayValue(quoteData.businessintLimit)}
@@ -255,12 +274,12 @@ const RiskDetails = ({ setCurrentView, quoteData, setQuoteData }) => {
                 mode="decimal"
                 useGrouping={true}
                 min={0}
-                className="form-input w-full"
+                inputClassName="luxury-input"
               />
             </div>
-            
-            <div className="form-group">
-              <label>Terrorism Liability Limit </label>
+
+            <div className="luxury-form-group">
+              <label className="luxury-label">Terrorism Liability Limit</label>
               <InputNumber
                 id="terrorismLimit"
                 value={getDisplayValue(quoteData.terrorismLimit)}
@@ -272,28 +291,29 @@ const RiskDetails = ({ setCurrentView, quoteData, setQuoteData }) => {
                 mode="decimal"
                 useGrouping={true}
                 min={0}
-                className="form-input w-full"
+                inputClassName="luxury-input"
               />
             </div>
           </div>
 
-          <div className="form-row">
-            <div className="form-group">
-              <label>100% Total Sum Insured (TSI)</label>
+          <div className="luxury-form-row">
+            <div className="luxury-form-group">
+              <label className="luxury-label">100% Total Sum Insured (TSI)</label>
               <InputNumber
                 id="tsi"
                 value={getDisplayValue(quoteData.tsi)}
                 mode="decimal"
                 useGrouping={true}
                 min={0}
-                className="form-input w-full"
+                inputClassName="luxury-input"
+                style={{ backgroundColor: 'var(--color-grey-100)', fontWeight: 'bold' }}
                 disabled
                 readOnly
               />
-            </div>   
+            </div>
 
-            <div className="form-group">
-              <label>Policy / Loss Limit <span style={{ color: "red" }}>*</span></label>
+            <div className="luxury-form-group">
+              <label className="luxury-label">Policy / Loss Limit <span style={{ color: "var(--color-accent)" }}>*</span></label>
               <InputNumber
                 id="lossLimit"
                 value={getDisplayValue(quoteData.lossLimit)}
@@ -305,89 +325,80 @@ const RiskDetails = ({ setCurrentView, quoteData, setQuoteData }) => {
                 mode="decimal"
                 useGrouping={true}
                 min={0}
-                className={`form-input ${errors.lossLimit ? "input-error" : ""}`}
+                className={errors.lossLimit ? "luxury-input-error" : ""}
+                inputClassName="luxury-input"
               />
+              {errors.lossLimit && <span className="error-text">Required</span>}
             </div>
 
-            <div className="form-group">
-              <label>Top Location Limit</label>
+            <div className="luxury-form-group">
+              <label className="luxury-label">Top Location Limit</label>
               <InputNumber
                 id="topLocLimit"
                 value={getDisplayValue(quoteData.topLocLimit)}
                 onValueChange={(e) => {
                   const value = safeNumber(e.value);
-                  handleInputChange({
-                    target: { id: "topLocLimit", value },
-                  });
+                  handleInputChange({ target: { id: "topLocLimit", value } });
                 }}
                 mode="decimal"
                 useGrouping={true}
                 min={0}
-                step={1000}
-                className="form-input w-full"
+                inputClassName="luxury-input"
               />
             </div>
           </div>
-          
-          <div className="form-group date-group">
-            <label>Cover Period</label>
+        </section>
 
-            <div className="date-row-modern">
-              <div className="date-input-wrapper">
+        <section style={{ marginBottom: '40px' }}>
+          <h2 style={{ fontSize: '18px', color: 'var(--color-primary)', borderBottom: '2px solid var(--border-light)', paddingBottom: '10px', marginBottom: '20px' }}>
+            Policy Period & Specifics
+          </h2>
+
+          <div className="luxury-form-row">
+            <div className="luxury-form-group">
+              <label className="luxury-label">Cover Period</label>
+              <div style={{ display: 'flex', gap: '10px' }}>
                 <DatePicker
-                  className="date-input-modern"
-                  calendarClassName="calendar-modern"
-                  dayClassName={() => "calendar-modern-day"}
-                  popperClassName="date-popper-modern"
+                  className="luxury-input"
                   selected={quoteData.startDate}
                   onChange={(date) => handleDateChange("startDate", date)}
                   selectsStart
                   startDate={quoteData.startDate}
                   endDate={quoteData.endDate}
-                  placeholderText="Start Date"
+                  placeholderText="📅 Start Date"
                 />
-              </div>
-
-              <div className="date-input-wrapper">
                 <DatePicker
-                  className="date-input-modern"
-                  calendarClassName="calendar-modern"
-                  dayClassName={() => "calendar-modern-day"}
-                  popperClassName="date-popper-modern"
+                  className="luxury-input"
                   selected={quoteData.endDate}
                   onChange={(date) => handleDateChange("endDate", date)}
                   selectsEnd
                   startDate={quoteData.startDate}
                   endDate={quoteData.endDate}
                   minDate={quoteData.startDate}
-                  placeholderText="End Date"
+                  placeholderText="📅 End Date"
                 />
               </div>
             </div>
+
+            <div className="luxury-form-group">
+              <label className="luxury-label">Basis of Acceptance <span style={{ color: "var(--color-accent)" }}>*</span></label>
+              <div className="luxury-select-container">
+                <Select
+                  options={boaOptions}
+                  value={quoteData.boa}
+                  onChange={(opt) => handleSelectChange("boa", opt)}
+                  placeholder="Select Basis"
+                  className={errors.boa ? "luxury-input-error" : ""}
+                  isLoading={loadingOptions}
+                />
+              </div>
+              {errors.boa && <span className="error-text">Required</span>}
+            </div>
           </div>
 
-          {/* Row 5 - Using Dynamic Options */}
-          <div className="form-row">
-            <div className="form-group">
-              <label>Basis of Acceptance <span style={{ color: "red" }}>*</span></label>
-              <Select
-                options={boaOptions}
-                value={quoteData.boa}
-                onChange={(opt) => handleSelectChange("boa", opt)}
-                placeholder="Select Basis"
-                className={errors.boa ? "input-error" : ""}
-                isLoading={loadingOptions}
-                noOptionsMessage={() => "No options found - check CSV file"}
-              />
-              {boaOptions.length === 0 && !loadingOptions && (
-                <small style={{ color: 'red', fontSize: '12px' }}>
-                  ⚠️ No BOA options found. Please add them in Admin Dashboard.
-                </small>
-              )}
-            </div>
-
-            <div className="form-group">
-              <label>Proposed Africa Re's Share<span style={{ color: "red" }}>*</span></label>
+          <div className="luxury-form-row">
+            <div className="luxury-form-group">
+              <label className="luxury-label">Africa Re's Share <span style={{ color: "var(--color-accent)" }}>*</span></label>
               <InputNumber
                 id="arcShare"
                 value={getDisplayValue(quoteData.arcShare)}
@@ -399,138 +410,117 @@ const RiskDetails = ({ setCurrentView, quoteData, setQuoteData }) => {
                 mode="decimal"
                 min={0}
                 max={100}
-                step={0.1}
                 suffix="%"
-                className={`form-input ${errors.arcShare ? "input-error" : ""}`}
+                className={errors.arcShare ? "luxury-input-error" : ""}
+                inputClassName="luxury-input"
               />
+              {errors.arcShare && <span className="error-text">Required</span>}
             </div>
 
-            <div className="form-group">
-              <label>ARC Liability</label>
+            <div className="luxury-form-group">
+              <label className="luxury-label">ARC Liability</label>
               <InputNumber
                 id="arcLiability"
                 value={getDisplayValue(quoteData.arcLiability)}
                 mode="decimal"
                 useGrouping={true}
                 min={0}
-                className="form-input w-full"
+                inputClassName="luxury-input"
+                style={{ backgroundColor: 'var(--color-grey-100)', fontWeight: 'bold' }}
                 readOnly
                 disabled
               />
             </div>
           </div>
+        </section>
 
-          {/* Row 1 - Using Dynamic Options */}
-          <div className="form-row">
-            <fieldset className="outlined-div">
-              <div className="form-group">
-                <label>Applicable Policy Wording<span style={{ color: "red" }}>*</span></label>
+        <section style={{ marginBottom: '40px' }}>
+          <h2 style={{ fontSize: '18px', color: 'var(--color-primary)', borderBottom: '2px solid var(--border-light)', paddingBottom: '10px', marginBottom: '20px' }}>
+            Regulatory & Risk Indicators
+          </h2>
+
+          <div className="luxury-form-row">
+            <div className="luxury-form-group" style={{ flex: '2' }}>
+              <label className="luxury-label">Applicable Policy Wording <span style={{ color: "var(--color-accent)" }}>*</span></label>
+              <div className="luxury-select-container">
                 <Select
                   options={policyWordingOptions}
                   value={quoteData.policyWording}
                   onChange={(opt) => handleSelectChange("policyWording", opt)}
-                  className={errors.policyWording ? "input-error" : ""}
+                  className={errors.policyWording ? "luxury-input-error" : ""}
                   placeholder="Select Policy Wording"
                   isLoading={loadingOptions}
-                  noOptionsMessage={() => "No options found - check CSV file"}
                 />
-                {policyWordingOptions.length === 0 && !loadingOptions && (
-                  <small style={{ color: 'red', fontSize: '12px' }}>
-                    ⚠️ No policy wording options found. Please add them in Admin Dashboard.
-                  </small>
-                )}
-                <div>
-                  <label>T3L</label>
-                  <input
-                    type="checkbox"
-                    id="t3i"
-                    checked={quoteData.t3i === "T3L"}
-                    onChange={(e) =>
-                      setQuoteData((prev) => ({
-                        ...prev,
-                        t3i: e.target.checked ? "T3L" : "",
-                      }))
-                    }
-                  />
-                </div>
               </div>
-            </fieldset>
-
-            <div className="form-group checkbox-group">
-              <label>
+              {errors.policyWording && <span className="error-text">Required</span>}
+              <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <input
                   type="checkbox"
-                  id="warCoverageRequired"
-                  checked={quoteData.warCoverageRequired === "yes"}
+                  id="t3i"
+                  checked={quoteData.t3i === "T3L"}
                   onChange={(e) =>
                     setQuoteData((prev) => ({
                       ...prev,
-                      warCoverageRequired: e.target.checked ? "yes" : "no",
+                      t3i: e.target.checked ? "T3L" : "",
                     }))
                   }
+                  style={{ width: '18px', height: '18px', cursor: 'pointer' }}
                 />
-                War Coverage Required
-              </label>
+                <label htmlFor="t3i" style={{ fontSize: '14px', fontWeight: 'semibold', color: 'var(--color-primary)', cursor: 'pointer' }}>
+                  Enable T3L Clause
+                </label>
+              </div>
+            </div>
 
-              <label>
-                <input
-                  type="checkbox"
-                  id="miningRisk"
-                  checked={quoteData.miningRisk === "yes"}
-                  onChange={(e) =>
-                    setQuoteData((prev) => ({
-                      ...prev,
-                      miningRisk: e.target.checked ? "yes" : "no",
-                    }))
-                  }
-                />
-                Mining Risk
-              </label>
-
-              <label>
-                <input
-                  type="checkbox"
-                  id="governmentAsset"
-                  checked={quoteData.governmentAsset === "yes"}
-                  onChange={(e) =>
-                    setQuoteData((prev) => ({
-                      ...prev,
-                      governmentAsset: e.target.checked ? "yes" : "no",
-                    }))
-                  }
-                />
-                Government Asset
-              </label>
-
-              <label>
-                <input
-                  type="checkbox"
-                  id="pastThreats"
-                  checked={quoteData.pastThreats === "yes"}
-                  onChange={(e) =>
-                    setQuoteData((prev) => ({
-                      ...prev,
-                      pastThreats: e.target.checked ? "yes" : "no",
-                    }))
-                  }
-                />
-                Past PV threats/incidents
-              </label>
+            <div className="luxury-form-group" style={{ flex: '3' }}>
+              <label className="luxury-label">Risk Qualifiers</label>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', background: 'var(--bg-light-bg)', padding: '15px', borderRadius: 'var(--radius-base)', border: '1px solid var(--border-light)' }}>
+                {[
+                  { id: 'warCoverageRequired', label: 'War Coverage Required' },
+                  { id: 'miningRisk', label: 'Mining Risk' },
+                  { id: 'governmentAsset', label: 'Government Asset' },
+                  { id: 'pastThreats', label: 'Past PV Threats' }
+                ].map(check => (
+                  <label key={check.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px' }}>
+                    <input
+                      type="checkbox"
+                      id={check.id}
+                      checked={quoteData[check.id] === "yes"}
+                      onChange={(e) =>
+                        setQuoteData((prev) => ({
+                          ...prev,
+                          [check.id]: e.target.checked ? "yes" : "no",
+                        }))
+                      }
+                      style={{ width: '16px', height: '16px' }}
+                    />
+                    {check.label}
+                  </label>
+                ))}
+              </div>
             </div>
           </div>
-           
+        </section>
+
+        {/* Next button with validation */}
+        <div className="luxury-form-actions">
+          <small style={{ color: 'var(--color-grey-500)' }}>
+            <span style={{ color: 'var(--color-accent)' }}>*</span> Compulsory Fields
+          </small>
           <button
             onClick={() => {
               if (validateForm()) setCurrentView("additionalRiskDetail");
             }}
-            className="btn-primary"
+            className="btn-luxury-primary"
           >
-            Next
+            Next Step: Geographic Detail ➔
           </button>
         </div>
-      </main>
+      </div>
     </div>
   );
+
 };
+
 
 export default RiskDetails;

@@ -26,12 +26,12 @@ const QuotePage = ({ setCurrentView, setQuoteData, currentUser }) => {
       try {
         // ✅ Build query parameters with regional office filter
         const params = new URLSearchParams();
-        
+
         // Add user_id if you want to filter by user
         if (currentUser?.id) {
           // params.append('user_id', currentUser.id);
         }
-        
+
         // ✅ Regional filtering logic
         if (currentUser?.isAdmin && showAllRegions) {
           // Admin viewing all regions
@@ -42,13 +42,13 @@ const QuotePage = ({ setCurrentView, setQuoteData, currentUser }) => {
           params.append('regional_office', currentUser.regionalOffice);
           console.log(`🔍 Filtering quotes by regional office: ${currentUser.regionalOffice}`);
         }
-        
+
         const queryString = params.toString();
         const url = `${API_BASE_URL}/api/quotes${queryString ? `?${queryString}` : ''}`;
-        
+
         console.log('📡 Fetching quotes from:', url);
         const response = await axios.get(url);
-        
+
         if (Array.isArray(response.data)) {
           console.log(`✅ Loaded ${response.data.length} quotes`);
           setQuotes(response.data);
@@ -88,7 +88,7 @@ const QuotePage = ({ setCurrentView, setQuoteData, currentUser }) => {
       accessorKey: 'referenceNo',
       header: 'Reference Number',
       cell: info => (
-        <button 
+        <button
           className="btn-link"
           onClick={() => loadQuote(info.row.original)}
           style={{ color: '#007bff', textDecoration: 'underline', background: 'none', border: 'none', cursor: 'pointer' }}
@@ -171,7 +171,7 @@ const QuotePage = ({ setCurrentView, setQuoteData, currentUser }) => {
       },
       id: 'country',
       header: 'Country',
-    },  
+    },
     {
       accessorFn: row => row.reinsuranceType?.label || '',
       id: 'reinsuranceType',
@@ -302,13 +302,13 @@ const QuotePage = ({ setCurrentView, setQuoteData, currentUser }) => {
       id: 'arcLiability',
       header: "ARC Liability",
     },
-    { 
-      accessorKey: 'latitude', 
+    {
+      accessorKey: 'latitude',
       header: 'Latitude',
       cell: info => info.getValue() || ''
     },
-    { 
-      accessorKey: 'longitude', 
+    {
+      accessorKey: 'longitude',
       header: 'Longitude',
       cell: info => info.getValue() || ''
     },
@@ -463,18 +463,18 @@ const QuotePage = ({ setCurrentView, setQuoteData, currentUser }) => {
       },
     },
   });
-  
+
   // Load a quote for editing
   const loadQuote = (quote) => {
     const normalized = normalizeQuote(quote);
     setQuoteData(normalized);
     setCurrentView("basicInfo");
   };
-  
+
   // Duplicate a quote
   const duplicateQuote = (quote) => {
-    const duplicatedQuote = { 
-      ...quote, 
+    const duplicatedQuote = {
+      ...quote,
       referenceNo: '',
       reference_number: '',
       id: undefined,
@@ -490,7 +490,7 @@ const QuotePage = ({ setCurrentView, setQuoteData, currentUser }) => {
     if (!window.confirm(`Are you sure you want to delete quote ${referenceNumber}?`)) {
       return;
     }
-  
+
     try {
       const response = await axios.delete(
         `${API_BASE_URL}/api/quotes/ref/${referenceNumber}`
@@ -519,16 +519,16 @@ const QuotePage = ({ setCurrentView, setQuoteData, currentUser }) => {
       const params = new URLSearchParams({
         reference: referenceFilter.trim()
       });
-      
+
       if (!showAllRegions && currentUser?.regionalOffice) {
         params.append('regional_office', currentUser.regionalOffice);
       }
-      
+
       const response = await axios.get(`${API_BASE_URL}/api/quotes/search?${params.toString()}`);
       if (response.data.success) {
         const foundQuotes = response.data.quotes;
         setQuotes(foundQuotes);
-        
+
         if (foundQuotes.length === 0) {
           alert("No quotes found with that reference number in your region.");
         }
@@ -555,8 +555,8 @@ const QuotePage = ({ setCurrentView, setQuoteData, currentUser }) => {
     const headers = columns
       .filter(col => col.id !== 'actions')
       .map(col => col.header);
-    
-    const rows = data.map(row => 
+
+    const rows = data.map(row =>
       columns
         .filter(col => col.id !== 'actions')
         .map(col => {
@@ -566,11 +566,11 @@ const QuotePage = ({ setCurrentView, setQuoteData, currentUser }) => {
           return row[col.accessorKey] || '';
         })
     );
-    
+
     const csvContent = [headers, ...rows]
       .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
       .join('\n');
-    
+
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
     if (link.download !== undefined) {
@@ -586,139 +586,152 @@ const QuotePage = ({ setCurrentView, setQuoteData, currentUser }) => {
 
   if (loading) {
     return (
-      <div className="quote-page-container">
-        <div className="table-loading">Loading quotes...</div>
+      <div className="luxury-form-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '400px' }}>
+        <div style={{ textAlign: 'center' }}>
+          <div style={{ fontSize: '40px', marginBottom: '15px', animation: 'pulse 1.5s infinite' }}>⏳</div>
+          <p style={{ color: 'var(--color-primary)', fontWeight: 'bold' }}>Retrieving Africa Re Quote Database...</p>
+        </div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="quote-page-container">
-        <div className="table-empty">
-          <div className="table-empty-icon">⚠️</div>
-          <div>Error: {error}</div>
-          <button onClick={() => window.location.reload()} className="btn-primary" style={{ marginTop: '16px' }}>
-            Retry
+      <div className="luxury-form-container">
+        <div style={{ background: 'rgba(220, 53, 69, 0.05)', padding: '40px', borderRadius: '15px', border: '1px solid #dc3545', textAlign: 'center' }}>
+          <div style={{ fontSize: '48px', marginBottom: '20px' }}>⚠️</div>
+          <h2 style={{ color: '#dc3545', marginBottom: '10px' }}>Database Access Error</h2>
+          <p style={{ color: '#666', marginBottom: '20px' }}>{error}</p>
+          <button onClick={() => window.location.reload()} className="btn-luxury-primary">
+            Retry Connection
           </button>
         </div>
       </div>
     );
   }
 
-  return (
-    <div className="quote-page-container">
-      <header className="tool-header">
-        <img 
-          src="/arclogo2.png" 
-          alt="ARC Logo" 
-          className="arc-logo"
-        />
 
-        <div>
-          <h1>Quote Database ({data.length} quotes)</h1>
-          {/* ✅ Show regional filter status */}
-          <p style={{ fontSize: '14px', color: '#666', margin: '5px 0 0 0' }}>
-            {currentUser?.isAdmin && showAllRegions ? (
-              <span>👑 Viewing all regions</span>
-            ) : (
-              <span>📍 Viewing {currentUser?.regionalOffice} region only</span>
-            )}
-          </p>
+  return (
+    <div className="luxury-form-container" style={{ maxWidth: '1400px' }}>
+      {/* Luxury Header */}
+      <header className="luxury-form-header">
+        <div className="form-header-left">
+          <div className="form-header-icon-wrapper">
+            <span>🗃️</span>
+          </div>
+          <div className="form-header-title-group">
+            <h1 className="form-header-title">Quote Database</h1>
+            <span className="form-header-subtitle">
+              {currentUser?.isAdmin && showAllRegions ? '👑 Enterprise View: All Regions' : `📍 Regional View: ${currentUser?.regionalOffice}`}
+            </span>
+          </div>
         </div>
 
-        <div className="header-buttons">
-          {/* ✅ Admin toggle for viewing all regions */}
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
           {currentUser?.isAdmin && (
-            <button 
+            <button
               onClick={() => setShowAllRegions(!showAllRegions)}
-              className="btn-secondary"
-              style={{ marginRight: '10px' }}
+              className="btn-luxury-gold"
+              style={{ fontSize: '13px' }}
             >
-              {showAllRegions ? '📍 Show My Region Only' : '🌍 Show All Regions'}
+              {showAllRegions ? '📍 View My Region' : '🌍 View All Regions'}
             </button>
           )}
-          <button onClick={() => setCurrentView("basicInfo")} className="btn-primary">
-            New Quote
+          <button onClick={() => setCurrentView("basicInfo")} className="btn-luxury-primary" style={{ fontSize: '14px', padding: '10px 20px' }}>
+            + Create New Quote
           </button>
-          <button onClick={() => setCurrentView("landing")} className="btn-back">
+          <button
+            onClick={() => setCurrentView("landing")}
+            className="btn-luxury-secondary"
+            style={{
+              fontSize: '14px',
+              color: 'var(--text-on-dark)',
+              borderColor: 'rgba(255,255,255,0.4)',
+              padding: '10px 20px'
+            }}
+          >
             Back to Dashboard
           </button>
         </div>
       </header>
 
-      {/* Search and Filter Section */}
-      <div className="quote-actions">
-        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-          <input
-            type="text"
-            placeholder="Search by reference number..."
-            value={referenceFilter}
-            onChange={(e) => setReferenceFilter(e.target.value)}
-            style={{ padding: '8px 12px', borderRadius: '4px', border: '1px solid #ddd' }}
-          />
-          <button onClick={searchByReference} className="btn-secondary">
-            Search
-          </button>
-          <button onClick={resetSearch} className="btn-secondary">
-            Reset
-          </button>
-        </div>
-        
-        <div style={{ display: 'flex', gap: '12px' }}>
-          <input
-            type="text"
-            placeholder="Search all fields..."
-            value={globalFilter ?? ''}
-            onChange={(e) => setGlobalFilter(e.target.value)}
-            style={{ padding: '8px 12px', borderRadius: '4px', border: '1px solid #ddd' }}
-          />
-          <button onClick={exportToCSV} className="btn-primary">Export CSV</button>
-        </div>
-      </div>
+      <div className="luxury-form-card" style={{ padding: '0', overflow: 'hidden' }}>
+        {/* Search & Action Bar */}
+        <div style={{ background: 'rgba(33, 35, 73, 0.02)', padding: '20px 30px', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px' }}>
+          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+            <div style={{ position: 'relative' }}>
+              <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', opacity: 0.5 }}>🔍</span>
+              <input
+                type="text"
+                placeholder="Search by reference..."
+                className="luxury-input"
+                style={{ width: '250px', paddingLeft: '35px', margin: 0, height: '40px' }}
+                value={referenceFilter}
+                onChange={(e) => setReferenceFilter(e.target.value)}
+              />
+            </div>
+            <button onClick={searchByReference} className="btn-luxury-primary" style={{ height: '40px', padding: '0 20px' }}>
+              Search
+            </button>
+            <button onClick={resetSearch} className="btn-luxury-secondary" style={{ height: '40px' }}>
+              Reset
+            </button>
+          </div>
 
-      {data.length === 0 ? (
-        <div className="table-empty">
-          <div className="table-empty-icon">📄</div>
-          <div>No quotes found{!showAllRegions && currentUser?.regionalOffice && ` in ${currentUser.regionalOffice}`}</div>
-          <button 
-            onClick={() => setCurrentView("basicInfo")} 
-            className="btn-primary" 
-            style={{ marginTop: '16px' }}
-          >
-            Create Your First Quote
-          </button>
+          <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
+            <input
+              type="text"
+              placeholder="Global filter..."
+              className="luxury-input"
+              style={{ width: '200px', margin: 0, height: '40px' }}
+              value={globalFilter ?? ''}
+              onChange={(e) => setGlobalFilter(e.target.value)}
+            />
+            <button onClick={exportToCSV} className="btn-luxury-gold" style={{ height: '40px' }}>
+              📥 Export CSV
+            </button>
+            <div style={{ fontSize: '12px', color: '#666', borderLeft: '1px solid #ddd', paddingLeft: '15px' }}>
+              Showing <strong>{data.length}</strong> entries
+            </div>
+          </div>
         </div>
-      ) : (
-        <>
-          <div className="table-container">
-            <table className="quotes-table">
+
+        {data.length === 0 ? (
+          <div style={{ padding: '100px 40px', textAlign: 'center' }}>
+            <div style={{ fontSize: '60px', marginBottom: '20px', opacity: 0.3 }}>📂</div>
+            <h3 style={{ color: 'var(--color-primary)' }}>No Quotations Found</h3>
+            <p style={{ color: '#666', marginBottom: '30px' }}>There are no records matching your current filter criteria.</p>
+            <button onClick={() => setCurrentView("basicInfo")} className="btn-luxury-primary">
+              Initialize New Quotation
+            </button>
+          </div>
+        ) : (
+          <div className="luxury-table-wrapper" style={{ overflowX: 'auto' }}>
+            <style>{`
+              .luxury-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+              .luxury-table th { background: #f8f9fa; color: var(--color-primary); font-weight: 700; text-align: left; padding: 15px; border-bottom: 2px solid #eee; position: sticky; top: 0; z-index: 5; white-space: nowrap; }
+              .luxury-table td { padding: 12px 15px; border-bottom: 1px solid #f0f0f0; transition: background 0.2s; }
+              .luxury-table tr:hover td { background: rgba(33, 35, 73, 0.02); }
+              .luxury-table tr:last-child td { border-bottom: none; }
+              .status-badge { padding: 4px 10px; borderRadius: 20px; font-size: 11px; font-weight: bold; text-transform: uppercase; }
+              .btn-action { width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; border: 1px solid #ddd; background: #fff; cursor: pointer; transition: all 0.2s; }
+              .btn-action:hover { background: #f0f0f0; transform: translateY(-2px); }
+            `}</style>
+            <table className="luxury-table">
               <thead>
                 {table.getHeaderGroups().map(headerGroup => (
                   <tr key={headerGroup.id}>
                     {headerGroup.headers.map(header => (
-                      <th 
+                      <th
                         key={header.id}
                         onClick={header.column.getToggleSortingHandler()}
-                        className={`table-header ${header.column.getCanSort() ? 'sortable' : ''} ${
-                          header.column.getIsSorted() ? 'sorted' : ''
-                        }`}
+                        style={{ cursor: header.column.getCanSort() ? 'pointer' : 'default' }}
                       >
-                        <div className="header-content">
-                          <span className="header-text">
-                            {header.isPlaceholder
-                              ? null
-                              : flexRender(
-                                  header.column.columnDef.header,
-                                  header.getContext()
-                                )}
-                          </span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          {flexRender(header.column.columnDef.header, header.getContext())}
                           {header.column.getCanSort() && (
-                            <span className="sort-indicator">
-                              {{
-                                asc: '🔼',
-                                desc: '🔽',
-                              }[header.column.getIsSorted()] ?? '↕️'}
+                            <span style={{ fontSize: '10px', opacity: 0.5 }}>
+                              {{ asc: ' ▲', desc: ' ▼' }[header.column.getIsSorted()] ?? ' ↕'}
                             </span>
                           )}
                         </div>
@@ -728,10 +741,10 @@ const QuotePage = ({ setCurrentView, setQuoteData, currentUser }) => {
                 ))}
               </thead>
               <tbody>
-                {table.getRowModel().rows.map((row, index) => (
-                  <tr key={row.id} className={`table-row ${index % 2 === 0 ? 'even' : 'odd'}`}>
+                {table.getRowModel().rows.map(row => (
+                  <tr key={row.id}>
                     {row.getVisibleCells().map(cell => (
-                      <td key={cell.id} className="table-cell">
+                      <td key={cell.id}>
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </td>
                     ))}
@@ -740,78 +753,40 @@ const QuotePage = ({ setCurrentView, setQuoteData, currentUser }) => {
               </tbody>
             </table>
           </div>
+        )}
 
-          <div className="pagination">
-            <div className="pagination-controls">
-              <button
-                className="pagination-btn"
-                onClick={() => table.setPageIndex(0)}
-                disabled={!table.getCanPreviousPage()}
-              >
-                {'<<'}
-              </button>
-              <button
-                className="pagination-btn"
-                onClick={() => table.previousPage()}
-                disabled={!table.getCanPreviousPage()}
-              >
-                {'<'}
-              </button>
-              <button
-                className="pagination-btn"
-                onClick={() => table.nextPage()}
-                disabled={!table.getCanNextPage()}
-              >
-                {'>'}
-              </button>
-              <button
-                className="pagination-btn"
-                onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-                disabled={!table.getCanNextPage()}
-              >
-                {'>>'}
-              </button>
+        {/* Pagination bar */}
+        {data.length > 0 && (
+          <div style={{ padding: '20px 30px', background: '#f8f9fa', borderTop: '1px solid #eee', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: '5px' }}>
+              <button className="btn-luxury-secondary" style={{ padding: '5px 10px' }} onClick={() => table.setPageIndex(0)} disabled={!table.getCanPreviousPage()}>«</button>
+              <button className="btn-luxury-secondary" style={{ padding: '5px 10px' }} onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>‹</button>
+              <button className="btn-luxury-secondary" style={{ padding: '5px 10px' }} onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>›</button>
+              <button className="btn-luxury-secondary" style={{ padding: '5px 10px' }} onClick={() => table.setPageIndex(table.getPageCount() - 1)} disabled={!table.getCanNextPage()}>»</button>
             </div>
-            
-            <div className="pagination-info">
-              <span>
-                Page <strong>{table.getState().pagination.pageIndex + 1}</strong> of{' '}
-                <strong>{table.getPageCount()}</strong>
-              </span>
-              
-              <div className="page-jump">
-                <label>Go to page:</label>
-                <input
-                  type="number"
-                  defaultValue={table.getState().pagination.pageIndex + 1}
-                  onChange={e => {
-                    const page = e.target.value ? Number(e.target.value) - 1 : 0
-                    table.setPageIndex(page)
-                  }}
-                  className="page-input"
-                />
-              </div>
-              
-              <div className="page-size">
-                <label>Show:</label>
+
+            <div style={{ fontSize: '13px', color: '#666' }}>
+              Page <strong>{table.getState().pagination.pageIndex + 1}</strong> of <strong>{table.getPageCount()}</strong>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+              <div style={{ fontSize: '13px' }}>
+                Show
                 <select
                   value={table.getState().pagination.pageSize}
                   onChange={e => table.setPageSize(Number(e.target.value))}
-                  className="page-size-select"
+                  style={{ margin: '0 8px', padding: '4px 8px', borderRadius: '4px', border: '1px solid #ddd' }}
                 >
-                  {[10, 20, 30, 40, 50].map(pageSize => (
-                    <option key={pageSize} value={pageSize}>
-                      {pageSize}
-                    </option>
-                  ))}
+                  {[10, 20, 30, 50].map(pageSize => <option key={pageSize} value={pageSize}>{pageSize}</option>)}
                 </select>
               </div>
             </div>
           </div>
-        </>
-      )}
+        )}
+      </div>
     </div>
   );
 };
+
 
 export default QuotePage;
